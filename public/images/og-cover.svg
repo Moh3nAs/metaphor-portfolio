@@ -1,0 +1,51 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 630" width="1200" height="630">
+  <rect width="1200" height="630" fill="#008080"/>
+  <rect x="0" y="0" width="1200" height="48" fill="#c0c0c0"/>
+  <rect x="0" y="0" width="1200" height="4" fill="#ffffff"/>
+  <rect x="0" y="44" width="1200" height="4" fill="#404040"/>
+  <rect x="0" y="48" width="1200" height="30" fill="#000080"/>
+  <text x="26" y="70" fill="#ffffff" font-family="Verdana, Tahoma, sans-serif" font-size="18" font-weight="700">MOHSEN OS 98 — Personal Portfolio Operating System</text>
+  <rect x="1140" y="54" width="22" height="18" fill="#c0c0c0"/>
+  <rect x="1168" y="54" width="22" height="18" fill="#c0c0c0"/>
+  <rect x="58" y="118" width="470" height="400" fill="#c0c0c0"/>
+  <rect x="58" y="118" width="470" height="4" fill="#ffffff"/>
+  <rect x="58" y="118" width="4" height="400" fill="#ffffff"/>
+  <rect x="524" y="118" width="4" height="400" fill="#404040"/>
+  <rect x="58" y="514" width="470" height="4" fill="#404040"/>
+  <rect x="62" y="122" width="462" height="30" fill="#000080"/>
+  <text x="120" y="143" fill="#ffffff" font-family="Verdana, Tahoma, sans-serif" font-size="15" font-weight="700">My Computer — Mohsen Aslani</text>
+  <rect x="86" y="168" width="414" height="238" fill="#0d1b2a"/>
+  <rect x="86" y="168" width="414" height="4" fill="#404040"/>
+  <rect x="86" y="168" width="4" height="238" fill="#404040"/>
+  <text x="112" y="222" fill="#69d86f" font-family="Consolas, monospace" font-size="24">&gt; whoami</text>
+  <text x="112" y="262" fill="#ffffff" font-family="Consolas, monospace" font-size="24">Mohsen Aslani</text>
+  <text x="112" y="298" fill="#7fe7e0" font-family="Consolas, monospace" font-size="20">Front-End Developer</text>
+  <text x="112" y="338" fill="#ffd75e" font-family="Consolas, monospace" font-size="20">Next.js · React · TypeScript</text>
+  <text x="112" y="372" fill="#c0c0c0" font-family="Consolas, monospace" font-size="14">Type projects · Open Paint · Play Minesweeper</text>
+  <rect x="552" y="112" width="598" height="408" fill="#c0c0c0"/>
+  <rect x="552" y="112" width="598" height="4" fill="#ffffff"/>
+  <rect x="552" y="112" width="4" height="408" fill="#ffffff"/>
+  <rect x="1146" y="112" width="4" height="408" fill="#404040"/>
+  <rect x="552" y="516" width="598" height="4" fill="#404040"/>
+  <text x="590" y="286" fill="#000080" font-family="Verdana, Tahoma, sans-serif" font-size="62" font-weight="900">MOHSEN</text>
+  <text x="590" y="366" fill="#000080" font-family="Verdana, Tahoma, sans-serif" font-size="78" font-weight="900">OS 98</text>
+  <text x="594" y="424" fill="#141414" font-family="Verdana, Tahoma, sans-serif" font-size="23">A developer portfolio you can actually use.</text>
+  <rect x="590" y="456" width="244" height="38" fill="#c0c0c0"/>
+  <rect x="590" y="456" width="244" height="3" fill="#ffffff"/>
+  <rect x="590" y="456" width="3" height="38" fill="#ffffff"/>
+  <rect x="831" y="456" width="3" height="38" fill="#404040"/>
+  <rect x="590" y="491" width="244" height="3" fill="#404040"/>
+  <text x="606" y="481" fill="#141414" font-family="Verdana, Tahoma, sans-serif" font-size="16" font-weight="700">Double-click to explore</text>
+  <rect x="0" y="582" width="1200" height="48" fill="#c0c0c0"/>
+  <rect x="0" y="582" width="1200" height="3" fill="#ffffff"/>
+  <rect x="8" y="588" width="108" height="36" fill="#c0c0c0"/>
+  <rect x="8" y="588" width="108" height="3" fill="#ffffff"/>
+  <rect x="8" y="588" width="3" height="36" fill="#ffffff"/>
+  <rect x="113" y="588" width="3" height="36" fill="#404040"/>
+  <rect x="8" y="621" width="108" height="3" fill="#404040"/>
+  <text x="44" y="612" fill="#141414" font-family="Verdana, sans-serif" font-size="17" font-weight="700">Start</text>
+  <rect x="1058" y="588" width="128" height="36" fill="#c0c0c0"/>
+  <rect x="1058" y="588" width="128" height="3" fill="#404040"/>
+  <rect x="1058" y="588" width="3" height="36" fill="#404040"/>
+  <text x="1080" y="612" fill="#141414" font-family="Verdana, sans-serif" font-size="17" font-weight="700">12:00 PM</text>
+</svg>

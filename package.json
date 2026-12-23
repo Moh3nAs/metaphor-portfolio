@@ -12,7 +12,8 @@
     "test": "vitest run",
     "test:watch": "vitest",
     "test:e2e": "playwright test",
-    "assets:generate": "node scripts/generate-assets.mjs"
+    "assets:generate": "node scripts/generate-assets.mjs",
+    "assets:documents": "node scripts/generate-documents.mjs"
   },
   "dependencies": {
     "lucide-react": "^1.96.0",
