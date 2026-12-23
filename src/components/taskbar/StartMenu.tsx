@@ -330,7 +330,7 @@ export function StartMenu({ onClose, onOpenSearch, onRequestShutdown }: StartMen
           ref={submenuListRef}
           role="menu"
           aria-label={SUBMENUS[openSubmenu].label}
-          className="start-menu__submenu"
+          className="start-menu__submenu" style={{ position: 'absolute', zIndex: 1000, overflow: 'visible' }}
           onKeyDown={handleSubmenuKeyDown}
         >
           {submenuApps.map((meta) => (

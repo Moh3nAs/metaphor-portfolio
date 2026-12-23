@@ -1,6 +1,6 @@
 "use client";
 
-import { Bomb, Flag } from "lucide-react";
+import PixelMineIcon from "@/assets/minesweeper/pixel-mine-icon.png";
 import {
   useCallback,
   useEffect,
