@@ -16,6 +16,7 @@ import { profile } from "@/content/profile";
 import { getAppMeta, getAppMetaByPath, getPathname, normalizeRoute } from "@/os/application-registry/metadata";
 import { appComponents } from "@/os/application-registry/registry";
 import { AppRuntimeProvider, type AppRuntime } from "@/os/runtime/AppRuntimeContext";
+import { MobileDesktopTip } from "@/os/mobile/MobileDesktopTip";
 import type { AppId } from "@/types/app";
 
 const HOME_APPS: AppId[] = [
@@ -154,6 +155,8 @@ export function MobileOS({ wallpaperStyle }: MobileOSProps) {
         <span>{timeLabel}</span>
       </header>
 
+      <MobileDesktopTip />
+
       {activeMeta && AppComponent ? (
         <section className="mobile-app-view" aria-label={`${activeMeta.name} application`}>
           <div className="mobile-app-view__header">
@@ -175,7 +178,7 @@ export function MobileOS({ wallpaperStyle }: MobileOSProps) {
                 <ArrowLeft size={18} aria-hidden="true" />
               </button>
             ) : null}
-            <h1 className="mobile-app-view__title">{activeMeta.name}</h1>
+            <span className="mobile-app-view__title">{activeMeta.name}</span>
             <button
               type="button"
               className="mobile-app-view__icon-btn"
@@ -308,23 +311,23 @@ export function MobileOS({ wallpaperStyle }: MobileOSProps) {
           <p className="mt-2 text-xs text-white/75">
             Every application in Mohsen OS 98, full-screen and touch-friendly.
           </p>
-          <div className="mobile-launcher__grid" role="list">
+          <ul className="mobile-launcher__grid" aria-label="Every application">
             {LAUNCHER_APPS.map((appId) => {
               const meta = getAppMeta(appId);
               return (
-                <button
-                  key={appId}
-                  type="button"
-                  role="listitem"
-                  className="mobile-app-icon"
-                  onClick={() => navigate(meta.defaultRoute)}
-                >
-                  <PixelIcon name={meta.icon} size={46} />
-                  <span>{meta.shortName}</span>
-                </button>
+                <li key={appId}>
+                  <button
+                    type="button"
+                    className="mobile-app-icon"
+                    onClick={() => navigate(meta.defaultRoute)}
+                  >
+                    <PixelIcon name={meta.icon} size={46} />
+                    <span>{meta.shortName}</span>
+                  </button>
+                </li>
               );
             })}
-          </div>
+          </ul>
           <div className="mt-5 flex flex-wrap gap-2">
             <button type="button" className="retro-btn" onClick={() => navigate("/")}>
               <Home size={14} aria-hidden="true" />

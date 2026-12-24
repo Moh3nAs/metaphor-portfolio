@@ -46,7 +46,6 @@ export default function ContactApp() {
   const [fieldErrors, setFieldErrors] = useState<ContactFieldErrors>({});
   const [submission, setSubmission] = useState<SubmissionState>({ kind: "idle" });
   const formRef = useRef<HTMLFormElement>(null);
-  const errorSummaryRef = useRef<HTMLDivElement>(null);
 
   const isSubmitting = submission.kind === "submitting";
   const configuredChannels = contactChannels.filter((channel) => channel.value !== null);
@@ -89,7 +88,6 @@ export default function ContactApp() {
         message: "Please fix the highlighted fields before sending.",
       });
       focusFirstInvalid(errors);
-      window.requestAnimationFrame(() => errorSummaryRef.current?.focus());
       return;
     }
 
@@ -305,7 +303,6 @@ export default function ContactApp() {
 
               {submission.kind === "error" ? (
                 <div
-                  ref={errorSummaryRef}
                   tabIndex={-1}
                   role="alert"
                   className="mt-3 flex gap-2.5 border-2 border-win-shadow bg-win-field p-3 text-sm"

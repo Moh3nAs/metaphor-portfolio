@@ -1,4 +1,4 @@
-import { beforeEach, describe, expect, it, vi } from "vitest";
+import { beforeEach, describe, expect, it } from "vitest";
 import { unlockEasterEgg } from "@/features/easter-eggs/unlock";
 import { useDesktopStore } from "@/stores/desktopStore";
 import { useNotificationStore } from "@/stores/notificationStore";

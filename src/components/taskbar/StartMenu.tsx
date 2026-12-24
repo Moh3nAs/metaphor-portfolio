@@ -14,6 +14,7 @@ import {
 import {
   useCallback,
   useEffect,
+  useLayoutEffect,
   useMemo,
   useRef,
   useState,
@@ -90,11 +91,14 @@ function focusStartButton(): void {
 export function StartMenu({ onClose, onOpenSearch, onRequestShutdown }: StartMenuProps) {
   const launcher = useDesktopLauncher();
   const [openSubmenu, setOpenSubmenu] = useState<SubmenuId | null>(null);
+  const [submenuPosition, setSubmenuPosition] = useState<{ top: number; maxHeight: number } | null>(
+    null,
+  );
   const menuRef = useRef<HTMLDivElement>(null);
   const mainListRef = useRef<HTMLDivElement>(null);
   const submenuListRef = useRef<HTMLDivElement>(null);
   const onCloseRef = useRef(onClose);
-  const pendingFocusRef = useRef<{ target: "submenu" } | { target: "main"; entryId: SubmenuId } | null>(
+  const pendingFocusRef = useRef<{ target: "submenu" } | { target: "main"; entryId?: SubmenuId } | null>(
     null,
   );
 
@@ -106,9 +110,46 @@ export function StartMenu({ onClose, onOpenSearch, onRequestShutdown }: StartMen
     listButtons(mainListRef.current)[0]?.focus();
   }, []);
 
+  // Align the submenu's first row with the hovered/focused parent item (the
+  // classic Start menu behaviour), sliding it up only when it would run past
+  // the taskbar or the top of the viewport.
+  useLayoutEffect(() => {
+    if (!openSubmenu) return;
+    const menu = menuRef.current;
+    const submenu = submenuListRef.current;
+    const anchor = mainListRef.current?.querySelector<HTMLButtonElement>(
+      `[data-entry-id="${openSubmenu}"]`,
+    );
+    if (!menu || !submenu || !anchor) return;
+
+    const VIEWPORT_MARGIN = 6;
+    const taskbarTop =
+      document.querySelector<HTMLElement>(".taskbar")?.getBoundingClientRect().top ??
+      window.innerHeight;
+    const boundaryTop = VIEWPORT_MARGIN;
+    const boundaryBottom = Math.min(window.innerHeight, taskbarTop) - VIEWPORT_MARGIN;
+    const availableHeight = Math.max(120, boundaryBottom - boundaryTop);
+
+    const naturalHeight = submenu.scrollHeight;
+    const height = Math.min(naturalHeight, availableHeight);
+    const menuTop = menu.getBoundingClientRect().top;
+    const anchorTop = anchor.getBoundingClientRect().top;
+
+    let top = anchorTop;
+    if (top + height > boundaryBottom) top = boundaryBottom - height;
+    top = Math.max(boundaryTop, top);
+
+    const nextTop = Math.round(top - menuTop);
+    const nextMaxHeight = Math.min(520, Math.floor(availableHeight));
+    setSubmenuPosition((current) =>
+      current && current.top === nextTop && current.maxHeight === nextMaxHeight
+        ? current
+        : { top: nextTop, maxHeight: nextMaxHeight },
+    );
+  }, [openSubmenu]);
+
   useEffect(() => {
     const pending = pendingFocusRef.current;
-    process.stdout.write(`EFFECT openSubmenu=${String(openSubmenu)} pending=${JSON.stringify(pending)}\n`);
     if (!pending) return;
     pendingFocusRef.current = null;
     if (pending.target === "submenu") {
@@ -116,8 +157,9 @@ export function StartMenu({ onClose, onOpenSearch, onRequestShutdown }: StartMen
       return;
     }
     const buttons = listButtons(mainListRef.current);
-    process.stdout.write(`BUTTONS ${buttons.map((b) => b.dataset.entryId).join(",")}\n`);
-    const match = buttons.find((button) => button.dataset.entryId === pending.entryId);
+    const match = pending.entryId
+      ? buttons.find((button) => button.dataset.entryId === pending.entryId)
+      : undefined;
     (match ?? buttons[0])?.focus();
   }, [openSubmenu]);
 
@@ -248,13 +290,13 @@ export function StartMenu({ onClose, onOpenSearch, onRequestShutdown }: StartMen
           break;
         case "ArrowLeft": {
           event.preventDefault();
-          pendingFocusRef.current = { target: "main", entryId: openSubmenu };
+          pendingFocusRef.current = { target: "main", entryId: openSubmenu ?? undefined };
           setOpenSubmenu(null);
           break;
         }
         case "Backspace":
           event.preventDefault();
-          pendingFocusRef.current = { target: "main", entryId: openSubmenu };
+          pendingFocusRef.current = { target: "main", entryId: openSubmenu ?? undefined };
           setOpenSubmenu(null);
           break;
         case "Escape":
@@ -330,7 +372,8 @@ export function StartMenu({ onClose, onOpenSearch, onRequestShutdown }: StartMen
           ref={submenuListRef}
           role="menu"
           aria-label={SUBMENUS[openSubmenu].label}
-          className="start-menu__submenu" style={{ position: 'absolute', zIndex: 1000, overflow: 'visible' }}
+          className="start-menu__submenu"
+          style={submenuPosition ?? undefined}
           onKeyDown={handleSubmenuKeyDown}
         >
           {submenuApps.map((meta) => (

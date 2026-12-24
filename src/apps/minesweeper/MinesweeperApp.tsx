@@ -1,6 +1,6 @@
 "use client";
 
-import PixelMineIcon from "@/assets/minesweeper/pixel-mine-icon.png";
+import { PixelFace, PixelFlag, PixelMine } from "@/apps/minesweeper/PixelSprites";
 import {
   useCallback,
   useEffect,
@@ -266,7 +266,7 @@ export default function MinesweeperApp() {
     return result;
   }, [game.cols, game.rows]);
 
-  const face = game.status === "won" ? "😎" : game.status === "lost" ? "😵" : "🙂";
+  const faceStatus = game.status === "won" ? "won" : game.status === "lost" ? "lost" : "playing";
 
   return (
     <div className="app-page flex h-full min-h-0 flex-col">
@@ -304,7 +304,7 @@ export default function MinesweeperApp() {
             onClick={() => setFlagMode((current) => !current)}
             title="When on, tapping a cell plants a flag. Right-click always flags."
           >
-            <Flag size={13} aria-hidden="true" />
+            <PixelFlag size={14} />
             Flag mode: {flagMode ? "On" : "Off"}
           </RetroButton>
         </div>
@@ -322,7 +322,7 @@ export default function MinesweeperApp() {
               title="New game"
               className="min-w-[46px] text-lg leading-none"
             >
-              <span aria-hidden="true">{face}</span>
+              <PixelFace status={faceStatus} size={22} />
             </RetroButton>
             <span className="minesweeper-led" aria-label={`Elapsed time: ${elapsed} seconds`}>
               {formatSeconds(elapsed)}
@@ -381,28 +381,14 @@ export default function MinesweeperApp() {
                       onFocus={() => setFocusIndex(index)}
                     >
                       {isFlagged ? (
-                        <span className="relative inline-flex items-center justify-center">
-                          <Flag
-                            size={Math.round(cellSize * 0.5)}
-                            strokeWidth={2.5}
-                            aria-hidden="true"
-                            style={{ color: isWrongFlag ? "#b00000" : "#d11a1a" }}
-                          />
-                          {isWrongFlag ? (
-                            <span
-                              aria-hidden="true"
-                              className="absolute font-pixel text-[11px] font-bold text-black"
-                            >
-                              ✕
-                            </span>
-                          ) : null}
-                        </span>
+                        <PixelFlag
+                          size={Math.round(cellSize * 0.62)}
+                          wrong={isWrongFlag}
+                        />
                       ) : showMine ? (
-                        <Bomb
-                          size={Math.round(cellSize * 0.55)}
-                          strokeWidth={2.5}
-                          aria-hidden="true"
-                          style={{ color: isExploded ? "#ffffff" : "#111111" }}
+                        <PixelMine
+                          size={Math.round(cellSize * 0.62)}
+                          exploded={isExploded}
                         />
                       ) : showNumber ? (
                         <span style={{ color: NUMBER_COLORS[cell.adjacent] }}>{cell.adjacent}</span>

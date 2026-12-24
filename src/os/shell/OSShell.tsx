@@ -72,6 +72,17 @@ export function OSShell() {
   const settingsHydrated = useSettingsStore((state) => state.hasHydrated);
   const desktopHydrated = useDesktopStore((state) => state.hasHydrated);
 
+  // Lock document scrolling once the interactive shell takes over, so only
+  // window and panel scroll areas can scroll. The server-rendered fallback
+  // stays scrollable when JavaScript is unavailable.
+  useEffect(() => {
+    const root = document.documentElement;
+    root.dataset.osActive = "true";
+    return () => {
+      delete root.dataset.osActive;
+    };
+  }, []);
+
   if (!mounted || !settingsHydrated || !desktopHydrated) {
     return <BootPlaceholder />;
   }

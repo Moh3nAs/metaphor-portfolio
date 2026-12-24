@@ -1,20 +1,24 @@
+# dependencies and build output
 node_modules/
 .next/
 out/
 build/
 dist/
+coverage/
+*.tsbuildinfo
 
+# local environment
 .env
 .env.*
 !.env.example
 
+# test output
+test-results/
+playwright-report/
+
+# tooling and OS files
+.vercel/
+.cache/
 .DS_Store
+Thumbs.db
 *.log
-
-node_modules/ .next/ out/ build/ dist/ coverage/
-
-.env .env.* !.env.example
-
-*.log .DS_Store Thumbs.db
-
-.vercel/ .cache/

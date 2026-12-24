@@ -26,6 +26,7 @@ function setup(overrides: Partial<StartMenuProps> = {}) {
 describe("StartMenu", () => {
   beforeEach(() => {
     openApp.mockReset();
+    document.querySelectorAll("[data-start-button]").forEach((node) => node.remove());
   });
 
   it("focuses the first item when opened", async () => {
@@ -70,7 +71,7 @@ describe("StartMenu", () => {
   it("returns from a submenu to its parent with ArrowLeft and closes with Escape", async () => {
     const user = userEvent.setup();
     const props = setup();
-    await waitFor(() => expect(screen.getByRole("menuitem", { name: /Games/ })).toHaveFocus());
+    await waitFor(() => expect(screen.getByRole("menuitem", { name: /Programs/ })).toHaveFocus());
     await user.keyboard("{ArrowDown}{ArrowRight}");
     expect(screen.getByRole("menu", { name: "Games" })).toBeInTheDocument();
     await waitFor(() => expect(screen.getByRole("menuitem", { name: /^Minesweeper/ })).toHaveFocus());
@@ -87,7 +88,7 @@ describe("StartMenu", () => {
   it("closes the submenu with Backspace and keeps focus on the parent", async () => {
     const user = userEvent.setup();
     setup();
-    await waitFor(() => expect(screen.getByRole("menuitem", { name: /Accessories/ })).toHaveFocus());
+    await waitFor(() => expect(screen.getByRole("menuitem", { name: /Programs/ })).toHaveFocus());
     await user.keyboard("{ArrowDown}{ArrowDown}{ArrowRight}");
     await waitFor(() => expect(screen.getByRole("menuitem", { name: /^Notepad/ })).toHaveFocus());
     await user.keyboard("{Backspace}");

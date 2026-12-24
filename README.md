@@ -1,0 +1,281 @@
+# Mohsen OS 98 — Portfolio Operating System
+
+A Windows 98-inspired personal portfolio operating system for **Mohsen Aslani**, Front-End Developer. It is a real, interactive desktop environment — window manager, taskbar, Start menu, portfolio applications, games, utilities and easter eggs — rather than a static site with retro styling.
+
+The same routes also render crawlable, server-rendered portfolio pages underneath the OS for search engines, no-JavaScript visitors and printing.
+
+---
+
+## Tech stack
+
+| Layer | Choice |
+| --- | --- |
+| Framework | Next.js 16 (App Router, React 19) |
+| Language | TypeScript (strict, `noUncheckedIndexedAccess`) |
+| Styling | Tailwind CSS v4 + hand-written retro chrome in `src/app/globals.css` |
+| State | Zustand (one store per responsibility) |
+| Validation | Zod (contact form, persisted state) |
+| Animation | Motion (respects reduced-motion preferences) |
+| Icons | Original generated pixel-art SVGs (`public/images/icons`) + Lucide for UI glyphs |
+| Tests | Vitest + Testing Library (unit/component), Playwright (end-to-end) |
+
+No other runtime dependencies are used. Fonts (Silkscreen and Vazirmatn) are loaded through `next/font`.
+
+---
+
+## Getting started
+
+Requirements: Node.js 20.9+ (built and tested on Node 26), npm, and — for the Playwright suite — an installed Chrome or Edge browser (see [End-to-end tests](#end-to-end-tests)).
+
+```bash
+npm install
+npm run dev          # http://localhost:3000
+```
+
+Production:
+
+```bash
+npm run build
+npm run start -- -p 3100
+```
+
+On first visit the boot screen plays once per browser; "Skip intro" jumps straight to the desktop. After that the OS opens directly on the desktop.
+
+### Scripts
+
+| Command | What it does |
+| --- | --- |
+| `npm run dev` | Next.js development server |
+| `npm run build` / `npm run start` | Production build and server |
+| `npm run typecheck` | `tsc --noEmit` |
+| `npm run lint` | ESLint (Next.js core-web-vitals + TypeScript rules) |
+| `npm test` | Vitest unit and component tests (`src/**/*.test.{ts,tsx}`) |
+| `npm run test:watch` | Vitest watch mode |
+| `npm run test:e2e` | Playwright end-to-end suite (`e2e/`) |
+| `npm run assets:generate` | Regenerates pixel-art icons, wallpapers, OG cover SVG and favicon |
+| `npm run assets:documents` | Regenerates `public/images/og-cover.png` and `public/resume/mohsen-aslani-resume.pdf` from a running production server |
+
+---
+
+## Environment variables
+
+Copy `.env.example` to `.env.local`. None of these are required to run or test the site.
+
+| Variable | Scope | Purpose |
+| --- | --- | --- |
+| `NEXT_PUBLIC_SITE_URL` | Public (build time) | Canonical origin for metadata, Open Graph, sitemap, robots and JSON-LD. Defaults to `https://mohsen-aslani.example` (placeholder). Set the real domain before deploying. |
+| `RESEND_API_KEY` | Server only | Resend API key used by `POST /api/contact` |
+| `CONTACT_TO_EMAIL` | Server only | Destination address for contact messages |
+| `CONTACT_FROM_EMAIL` | Server only | Verified sender address for Resend |
+
+**Contact delivery is intentionally explicit.** If the three Resend variables are missing, the contact form still validates in the browser and on the server, and the API returns `503 { code: "not_configured" }`. The UI reports that the message was **not** sent. No message is ever reported as delivered unless the email provider accepted it.
+
+Optional `E2E_BASE_URL` skips Playwright's managed web server and runs the suite against an already running deployment. `CHROME_PATH` overrides browser discovery for Playwright and the document generator.
+
+---
+
+## Architecture
+
+```
+src/
+  app/                 Next.js App Router: one page per application route + API + sitemap/robots
+  apps/                The 16 application components (about, projects, minesweeper, …)
+  components/          Shared UI: taskbar, Start menu, dialogs, desktop, file explorer, SEO pages
+  config/              Site config, wallpapers, desktop icon definitions
+  content/             Typed portfolio content (profile, experience, projects, skills, resume, …)
+  features/            Pure logic shared by apps: contact schema/rate limit, game engines, storage,
+                       clippy engine, search, persistence
+  hooks/               Small shared React hooks
+  lib/                 Utilities (SEO helpers, class names, etc.)
+  os/                  OS infrastructure
+    application-registry/  Application metadata + component bindings
+    desktop/               Desktop launcher (open/focus/close/navigate + URL sync)
+    mobile/                Touch full-screen shell for < 768px viewports
+    runtime/               App runtime context, error boundary, reset hooks
+    shell/                 Root OS shell: boot, desktop, shutdown, hydration
+    shortcuts/             Central keyboard shortcut registry and listener
+    sound/                 Synthesized Web Audio system sounds
+    window-manager/        Window store, window UI, window layer
+  stores/              Zustand stores: settings, desktop, clippy, notifications
+  types/               Shared types
+  test/                Vitest setup
+e2e/                   Playwright specs and helpers
+scripts/               Deterministic asset generators
+public/                Generated icons, wallpapers, OG image and resume PDF
+```
+
+### Separation of concerns
+
+- **Window infrastructure** (`src/os/window-manager`) owns dragging, resizing, focus, z-index, minimize/maximize, focus restoration, keyboard window movement and URL history. Applications never reimplement these.
+- **Applications** are registered through `src/os/application-registry`. Each app defines its metadata (metadata.ts) and its component binding (registry.tsx). The window manager, taskbar, Start menu, search, terminal and mobile shell all read that registry.
+- **Content** lives in `src/content/*` and never imports UI components. Apps read content through typed models.
+- **Persisted stores** validate values read from `localStorage` (via Zod) and ignore malformed or outdated data instead of crashing.
+- **Shared UI** does not import specific applications.
+
+### Routes
+
+Every application has a real, direct-loadable URL. Visiting it on desktop opens (or focuses) the matching window; refreshing keeps it; browser back/forward stays in sync with window history. On screens narrower than 768px the same URLs render inside the full-screen mobile shell instead.
+
+| Route | Application | Start menu | Notes |
+| --- | --- | --- | --- |
+| `/` | Desktop | — | Taskbar, icons, Start menu |
+| `/about` | About Me | Programs | Profile, philosophy, background |
+| `/experience` | Experience | Programs | Company records; unsupplied fields shown as placeholders |
+| `/projects` | Projects | Programs | Project folder explorer |
+| `/projects/[slug]` | Projects | Programs | Case-study detail view; drafts explicitly labelled |
+| `/skills` | Skills | Programs | Installed-component view of skills |
+| `/resume` | Resume | Programs | Structured resume, print view, PDF download (`/resume/mohsen-aslani-resume.pdf`) |
+| `/contact` | Contact | Programs | Channels (explicit placeholders) + validated form |
+| `/my-computer` | My Computer | Programs | Filesystem-style launcher for portfolio apps |
+| `/control-panel` | Control Panel | Settings | Wallpaper, theme, motion, text size, contrast, sound, Clippy, window limit |
+| `/notepad` | Notepad | Accessories | Auto-saving local note, `.txt` download |
+| `/terminal` | Terminal | Accessories | Safe simulated shell with content-backed commands |
+| `/paint` | Paint | Accessories | Pixel-art editor with PNG export |
+| `/help` | Help | Main menu (also F1) | Shortcuts and tips generated from the shortcut registry |
+| `/recycle-bin` | Recycle Bin | — | Hidden playful app (not in Start menu/search/terminal `open`) |
+| `/secret` | Secret | — | Easter-egg room; `noindex`, disallowed in robots, excluded from sitemap |
+| `/games/minesweeper` | Minesweeper | Games | Three difficulties, keyboard grid, best times (local) |
+| `/games/snake` | Snake | Games | Keyboard, swipe and on-screen controls, best scores (local) |
+
+Unmatched URLs return HTTP 404 with a server-rendered fallback page and, with JavaScript, a retro "Windows cannot find …" dialog offering a way back to the desktop.
+
+### Window manager behaviour
+
+- One window per application (singleton keyed by `appId`). Re-opening an app focuses its existing window.
+- Default limit: **8** open windows, configurable from Control Panel between **3 and 12**. Reaching the limit opens a "Window limit reached" dialog that asks which existing window to close; nothing fails silently or duplicates.
+- Windows are clamped inside the visible desktop area and remember their previous bounds across maximize/restore.
+- Focus, z-order and the active window are centrally managed; closing an active window focuses the next one and restores keyboard focus. The taskbar mirrors the stack, active state and minimized state.
+- Each window has Back / Forward / Refresh controls backed by per-window history and synchronized with browser history.
+- Windows are keyboard-operable: focus the title bar to move/resize with Alt(+Shift)+Arrows, maximize with Alt+Enter, or Tab to the window controls. Touch targets meet WCAG sizing where practical.
+- **The document itself never scrolls while the OS is active.** `html[data-os-active]` locks document overflow; application panes (`.app-scroll`, file explorers, terminal screens, Start menu, mobile views) scroll internally with retro scrollbars. With JavaScript disabled the `#seo-fallback` pages scroll normally.
+- **Start menu submenus** open to the right with their first row level with the hovered or focused parent item (Programs, Games, Accessories, Settings). They slide up only if they would cross the taskbar and scroll internally on unusually short viewports; submenu rows stay compact and single-line so the longest list fits beside its parent.
+- **Mobile shell** (under 768px): a dismissible "Best experienced on desktop" tip sits above the app view until dismissed (persisted in `localStorage`), the dock and Clippy live in a reserved bottom band so they never cover app controls, and the full-screen app area scrolls independently of the page.
+
+---
+
+## Applications and adding a new one
+
+To add an application:
+
+1. Add its `AppId` (and icon name, if new) in `src/types/app.ts`.
+2. Add its metadata entry in `src/os/application-registry/metadata.ts` (`name`, `defaultRoute`, `routes`, default/min/max size, category, resizable, lifecycle, `showInStartMenu`).
+3. Create the component in `src/apps/<id>/` and bind it in `src/os/application-registry/registry.tsx`.
+4. Add any content under `src/content/` rather than hard-coding it in JSX.
+5. Add a route page `src/app/<route>/page.tsx` that renders the server-rendered `SeoPage` fallback and `buildPageMetadata(...)`.
+6. Add a start-menu entry in `src/components/taskbar/StartMenu.tsx` if it should appear there, and a desktop icon in `src/config/desktop-icons.ts` if wanted.
+7. Add the route to `src/app/sitemap.ts` (unless hidden).
+8. Generate an icon via `scripts/generate-assets.mjs` (`npm run assets:generate`) if the app needs a new pixel icon.
+
+The window manager never needs to change.
+
+### Games
+
+- **Minesweeper**: pure engine in `src/features/minesweeper/engine.ts`; best times persisted by `best-times.ts`. Board cells, flags, mines and the face use hand-built crisp pixel sprites (`src/apps/minesweeper/PixelSprites.tsx`) instead of modern stroke icons.
+- **Snake**: engine in `src/features/snake/`; scores persisted locally.
+- Adding a game follows the same application-registration steps; add metadata/tips to `src/content/games/metadata.ts` and register its shortcuts in `src/os/shortcuts/registry.ts` so Help documents them.
+
+### Wallpapers
+
+Add an entry to `src/config/wallpapers.ts` (`id`, `name`, `description`, `src`, `fallback`), place the image in `public/images/wallpapers/`, extend `WallpaperId`, and (optionally) add a generator to `scripts/generate-assets.mjs`. The Control Panel reads the list automatically.
+
+### Terminal
+
+The terminal is an application-specific, safe command interpreter (`src/features/terminal/engine.ts`). It never evaluates JavaScript, never touches the real filesystem and never opens hidden apps via `open`. Commands include `help`, `ls`, `whoami`, `about`, `projects`, `skills`, `resume`, `contact`, `open <app> [path]`, `date`, `neofetch`, `history`, `clear` and playful extras. All responses come from portfolio content.
+
+### Easter eggs and Clippy
+
+- Easter eggs are registered in `src/content/easter-eggs/registry.ts`; unlock logic lives in `src/features/easter-eggs/`. Unlock progress is persisted in the desktop store.
+- The Konami code on the desktop unlocks the hidden **Secret** icon (11 icons initially, 12 after unlocking). The terminal has its own playful extras. `Secret` is never listed in the Start menu, search or terminal `open`.
+- Clippy messages live in `src/content/clippy/messages.ts`; frequency (rare / normal / chatty) and on/off are persisted settings. Clippy never blocks interactions and respects reduced motion.
+
+### Internationalization
+
+The interface is currently **English-only**. Persian/RTL is not implemented; the Control Panel states this explicitly instead of showing a fake language switch. Content uses stable IDs and the layout already sets language/direction attributes on Persian name snippets so a future locale layer can be added without changing window or app architecture.
+
+---
+
+## Content editing
+
+All professional information lives in `src/content/`:
+
+| File | Contents |
+| --- | --- |
+| `profile.ts` | Name, role, bio, Persian name, location/interests (nullable placeholders) |
+| `experience.ts` | Company records and roles |
+| `projects.ts` | Case studies (`slug`, name, summary, placeholders) |
+| `skills.ts` | Skill groups and levels/labels |
+| `education.ts` | Education entries |
+| `resume.ts` | Print/PDF resume structure composed from the above |
+| `contact.ts` | Contact channels (`value: null` = not configured) and form copy |
+| `clippy/messages.ts` | Clippy lines |
+| `easter-eggs/registry.ts` | Easter-egg definitions and Konami sequence |
+| `games/metadata.ts` | Game metadata |
+
+### Placeholder status
+
+The brief used to build this portfolio did not include every personal detail. Rather than inventing facts, missing data is represented explicitly and labelled in the UI:
+
+- Contact channels (email, phone, location, social profiles) are **not configured** — the Contact app shows "Not configured yet" and no fake links.
+- Location and personal interests in the profile are `null` and rendered as "Not provided yet".
+- Experience fields not supplied (periods, organization names, role titles, role-specific technologies) render as visible placeholders.
+- Project case studies are marked **Draft placeholder**; real screenshots, metrics, links and outcomes still need to be supplied and verified.
+- Email delivery requires the Resend environment variables; until then the contact form honestly reports that it is not configured.
+
+Replace these in `src/content/*` (and set environment variables) before publishing as final. The resume PDF is generated from `/resume`; regenerate it with `npm run assets:documents` after editing resume content.
+
+---
+
+## SEO, SSR and accessibility
+
+- Each route exports `buildPageMetadata(...)` for unique titles, descriptions, canonical URLs and Open Graph/Twitter metadata. Root layout adds JSON-LD (`Person`/`WebSite`) and the site metadata.
+- Every page renders a server-side `SeoPage` inside `#seo-fallback`. While the OS shell is active the fallback is `inert`, `aria-hidden` and hidden via CSS; with JavaScript disabled (or for crawlers reading HTML) it remains the page content. `@media print` prints the fallback resume only.
+- `sitemap.xml` lists public routes and project pages and omits `/secret`; `robots.txt` allows `/` and disallows `/api/` and `/secret`.
+- 404 pages return real HTTP 404 responses and keep useful navigation links.
+- Dialog focus trapping/restoration, semantic roles for menus/trees/grids, visible focus rings, reduced-motion support, high-contrast and large-text modes, and keyboard-only operation are built into shared components. The Help app documents every shortcut from the same registry used by the code.
+
+---
+
+## Testing
+
+### Unit and component tests
+
+```bash
+npm test
+```
+
+Vitest (jsdom) covers window-manager state transitions, navigation history, application registry, persistence, settings/desktop/clippy stores, contact schema, rate limiter and API route, terminal engine, Minesweeper/Snake/Paint engines, Notepad storage, best times, recycle-bin relics, search, shortcuts registry, SEO helpers, metadata, easter-egg unlock logic and hooks, plus component tests for StartMenu, SearchDialog, ContactApp and routing/sitemap endpoints.
+
+### End-to-end tests
+
+```bash
+npm run build
+npm run test:e2e
+```
+
+`playwright.config.ts`:
+
+- Looks for an installed Chrome/Edge (`CHROME_PATH` or standard install paths) and falls back to Playwright's bundled Chromium. This avoids Playwright's browser download, which is blocked in some environments.
+- Starts `npm run start -- -p 3100` automatically when nothing is listening; set `E2E_BASE_URL` to test another running deployment. An existing server on port 3100 is reused — restart it after rebuilding so it serves the latest build.
+- Runs one worker with a fresh browser context per test, so `localStorage` starts clean. Specs cover boot/desktop, no-document-scroll, desktop icons/URL sync, focus/minimize/restore/close, drag, resize, maximize, internal window scrolling, window limit dialog, Start menu submenu alignment and keyboard navigation, direct app URLs, per-window and browser history, 404/unknown-route dialog, Notepad persistence, Terminal, Konami + Secret, Minesweeper pixel sprites, Paint PNG export, contact form/API outcomes, SSR/no-JS fallback, SEO endpoints/metadata/headers and the mobile shell (launcher, internal scrolling and the desktop tip).
+
+Notes:
+
+- The contact API rate-limits 5 POSTs per 10 minutes per client (in memory, per server process). The e2e contact specs make 4 POSTs. If you re-run them against the same server process within 10 minutes, restart the server first; the rate limiter then resets.
+- `scripts/generate-documents.mjs` and the Playwright config use the same installed-browser discovery.
+- Generated report folders (`playwright-report/`, `test-results/`) are git-ignored.
+
+---
+
+## Assets
+
+- `npm run assets:generate` rebuilds the deterministic pixel-art SVGs: app icons (`public/images/icons/*.svg`), wallpapers, OG cover SVG and `src/app/icon.svg`. Running it overwrites those files — commit intentional visual changes.
+- `npm run assets:documents` (requires a production server at `http://127.0.0.1:3100`, or `ASSET_BASE_URL`) rasterizes `og-cover.svg` into `public/images/og-cover.png` and prints `/resume` to `public/resume/mohsen-aslani-resume.pdf` using local Chrome. Set `CHROME_PATH` if Chrome is elsewhere.
+
+---
+
+## Deployment notes
+
+- Build with `NEXT_PUBLIC_SITE_URL` set to the real origin so canonical/OG/sitemap URLs are correct.
+- `POST /api/contact` runs on the Node.js runtime (needs outbound HTTPS to Resend). Configure the three Resend variables for real delivery. Without them the endpoint reports `not_configured`.
+- Security headers (`X-Content-Type-Options`, `X-Frame-Options`, `Referrer-Policy`, `Permissions-Policy`) and disabled `X-Powered-By` are set in `next.config.ts`.
+- No analytics, tracking or secrets are shipped to the client. Notes, settings, best times and unlock progress stay in `localStorage`.

@@ -3,7 +3,7 @@ import { describe, expect, it, vi } from "vitest";
 import { KONAMI_SEQUENCE } from "@/content/easter-eggs/registry";
 import { useKonamiCode } from "@/features/easter-eggs/useKonamiCode";
 
-function press(key: string, options: KeyboardEventInit = {}, target: EventTarget = window): void {
+function press(key: string, options: KeyboardEventInit = {}, target: Element | Window = window): void {
   fireEvent.keyDown(target, { key, ...options });
 }
 

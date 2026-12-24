@@ -187,6 +187,18 @@ body {
   height: 100%;
 }
 
+/* While the desktop/mobile shell is mounted, the document itself never
+   scrolls; every pane (windows, Start menu, mobile app views) scrolls inside
+   its own retro scrollbar instead of exposing a browser page scrollbar. */
+html[data-os-active="true"],
+html[data-os-active="true"] body {
+  overflow: hidden;
+}
+
+html[data-os-active="true"] #seo-fallback {
+  display: none;
+}
+
 body {
   margin: 0;
   background: var(--desktop-bg);
@@ -513,9 +525,13 @@ html[data-theme="midnight"] .retro-badge--warning {
 /*  Scrollbars                                                                */
 /* -------------------------------------------------------------------------- */
 
-* {
-  scrollbar-width: auto;
-  scrollbar-color: var(--win-gray) var(--win-panel-light);
+/* Only browsers without custom webkit scrollbar support receive the standard
+   scrollbar properties; Chromium would otherwise ignore the retro styling. */
+@supports not selector(::-webkit-scrollbar) {
+  * {
+    scrollbar-width: auto;
+    scrollbar-color: var(--win-gray) var(--win-panel-light);
+  }
 }
 
 ::-webkit-scrollbar {
@@ -1109,13 +1125,36 @@ html[data-high-contrast="true"] .start-menu__item[data-open="true"] {
 
 .start-menu__submenu {
   position: absolute;
+  left: calc(100% + 2px);
+  /* The top is measured in StartMenu so it lines up with the parent item that
+     opened it; this declaration is only the pre-measurement fallback. */
+  top: 0;
+  z-index: 1;
+  width: 280px;
   min-width: 240px;
+  max-width: calc(100vw - 446px);
   max-height: min(520px, calc(100vh - var(--taskbar-height) - 18px));
+  overflow-x: hidden;
   overflow-y: auto;
+  overscroll-behavior: contain;
   padding: 3px;
   background: var(--win-gray);
   color: var(--win-text);
   box-shadow: var(--bevel-window), 4px 4px 0 rgba(0, 0, 0, 0.3);
+}
+
+/* Submenu rows are compact and single-line so the longest submenu (Programs)
+   still fits below its parent item without sliding up over the menu. */
+.start-menu__submenu .start-menu__item {
+  min-height: 38px;
+  padding: 3px 8px;
+  gap: 8px;
+}
+
+.start-menu__submenu .start-menu__item-description {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
 }
 
 /* Context menu */
@@ -1369,7 +1408,9 @@ html[data-high-contrast="true"] .context-menu__item:disabled {
 /* -------------------------------------------------------------------------- */
 
 .app-page {
-  min-height: 100%;
+  height: 100%;
+  min-height: 0;
+  overflow: hidden;
   background: var(--win-panel);
   color: var(--win-text);
 }
@@ -1439,6 +1480,7 @@ html[data-high-contrast="true"] .context-menu__item:disabled {
 .app-scroll {
   height: 100%;
   overflow: auto;
+  overscroll-behavior: contain;
 }
 
 .file-explorer {
@@ -1588,6 +1630,11 @@ html[data-high-contrast="true"] .context-menu__item:disabled {
 
 .minesweeper-cell[data-exploded="true"] {
   background: #ff3b30;
+}
+
+.minesweeper-cell svg {
+  display: block;
+  shape-rendering: crispEdges;
 }
 
 html[data-theme="midnight"] .minesweeper-cell,
@@ -1992,12 +2039,13 @@ html[data-theme="midnight"] .boot-progress__bar span {
 
 .mobile-dock {
   position: absolute;
-  inset: auto 8px calc(8px + env(safe-area-inset-bottom, 0px)) 8px;
+  /* The right side of this bottom band is reserved for the Clippy mascot. */
+  inset: auto 74px calc(8px + env(safe-area-inset-bottom, 0px)) 8px;
   z-index: 20;
   display: flex;
   align-items: center;
   justify-content: space-around;
-  gap: 6px;
+  gap: 4px;
   padding: 6px 8px;
   background: var(--win-gray);
   color: var(--win-text);
@@ -2035,6 +2083,9 @@ html[data-theme="midnight"] .boot-progress__bar span {
   min-height: 0;
   display: flex;
   flex-direction: column;
+  /* Keep the bottom of the app clear of the floating dock (48px button +
+     6px top/bottom padding + 8px bottom offset + 6px breathing room). */
+  padding-bottom: calc(76px + env(safe-area-inset-bottom, 0px));
   background: var(--win-gray);
   color: var(--win-text);
 }
@@ -2069,6 +2120,47 @@ html[data-theme="midnight"] .boot-progress__bar span {
   background: var(--win-panel);
 }
 
+.mobile-desktop-tip {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-shrink: 0;
+  padding: 6px 8px 6px 10px;
+  background: #fffde7;
+  color: #1a1a1a;
+  font-size: 0.72rem;
+  line-height: 1.35;
+  box-shadow: inset 0 -1px 0 var(--win-shadow);
+}
+
+.mobile-desktop-tip p {
+  flex: 1;
+  min-width: 0;
+}
+
+.mobile-desktop-tip strong {
+  color: #000080;
+}
+
+.mobile-desktop-tip__dismiss {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  width: 36px;
+  height: 36px;
+  padding: 0;
+  background: transparent;
+  color: #1a1a1a;
+  border: 0;
+}
+
+.mobile-desktop-tip__dismiss:hover,
+.mobile-desktop-tip__dismiss:focus-visible {
+  background: #000080;
+  color: #ffffff;
+}
+
 .mobile-launcher {
   position: absolute;
   inset: 0;
@@ -2088,11 +2180,20 @@ html[data-theme="midnight"] .boot-progress__bar span {
   margin-top: 12px;
 }
 
+.mobile-launcher__grid > li {
+  min-width: 0;
+}
+
+.mobile-launcher__grid .mobile-app-icon {
+  width: 100%;
+}
+
 .mobile-clippy {
   position: absolute;
-  right: 10px;
-  bottom: calc(76px + env(safe-area-inset-bottom, 0px));
-  z-index: 25;
+  right: 8px;
+  /* Lives in the bottom band beside the dock, never on top of app controls. */
+  bottom: calc(10px + env(safe-area-inset-bottom, 0px));
+  z-index: 26;
   display: flex;
   flex-direction: column;
   align-items: flex-end;
