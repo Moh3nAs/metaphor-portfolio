@@ -40,14 +40,14 @@ export default function AboutApp() {
               <Image
                 src={avatarPath}
                 alt={profile.avatarAlt}
-                width={288}
-                height={216}
+                width={720}
+                height={720}
                 unoptimized
                 priority={false}
                 className="pixelated h-auto w-full"
               />
               <figcaption className="mt-2 text-center text-[11px] leading-snug text-win-muted">
-                Original pixel art: the developer&apos;s CRT workstation.
+                Pixel-art portrait of Mohsen Aslani.
               </figcaption>
             </figure>
 

@@ -2,7 +2,7 @@ import type { Metadata, Viewport } from "next";
 import { Silkscreen, Vazirmatn } from "next/font/google";
 import type { ReactNode } from "react";
 import { absoluteUrl, siteConfig } from "@/config/site";
-import { profile } from "@/content/profile";
+import { avatarPath, profile } from "@/content/profile";
 import { skills } from "@/content/skills";
 import { serializeJsonLd } from "@/lib/seo";
 import { OSShell } from "@/os/shell/OSShell";
@@ -98,7 +98,7 @@ const structuredData = {
       description: profile.shortBio,
       knowsAbout: skills.map((skill) => skill.name),
       knowsLanguage: ["en"],
-      image: absoluteUrl("/images/developer-desk.svg"),
+      image: absoluteUrl(avatarPath),
     },
     {
       "@type": "WebSite",

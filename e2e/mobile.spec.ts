@@ -22,6 +22,13 @@ test.describe("mobile OS shell", () => {
     await expect(page.getByRole("navigation", { name: "Dock" })).toBeVisible();
     await expect(page.locator(".mobile-widget .mobile-app-icon")).toHaveCount(12);
 
+    // The home scroll area (and its scrollbar) ends above the Clippy/dock band.
+    const homeBox = await page.locator(".mobile-home").boundingBox();
+    const clippyBox = await page.locator(".mobile-clippy__button").boundingBox();
+    if (!homeBox) throw new Error("Mobile home has no bounding box");
+    if (!clippyBox) throw new Error("Mobile Clippy has no bounding box");
+    expect(homeBox.y + homeBox.height).toBeLessThanOrEqual(clippyBox.y);
+
     // Mobile visitors are told the full desktop is the best experience, and
     // dismissing the tip is remembered across reloads.
     const tip = page.getByRole("complementary", { name: "Desktop experience tip" });
@@ -63,6 +70,13 @@ test.describe("mobile OS shell", () => {
     await expect(projectsView.getByRole("heading", { level: 1 })).toContainText(
       "Organizational Automation Platform",
     );
+    const scroller = projectsView.locator(".mobile-app-view__content");
+    await expect(scroller).toBeVisible();
+    const scrollerBox = await scroller.boundingBox();
+    const clippyBox = await page.locator(".mobile-clippy__button").boundingBox();
+    if (!scrollerBox) throw new Error("Mobile app scroller has no bounding box");
+    if (!clippyBox) throw new Error("Mobile Clippy has no bounding box");
+    expect(scrollerBox.y + scrollerBox.height).toBeLessThanOrEqual(clippyBox.y);
     await expect(projectsView.locator(".app-scroll")).toBeVisible();
     await expectNoPageScroll(page);
 

@@ -47,7 +47,7 @@ export const profile: Profile = {
     "Validate what you persist, handle what can fail, and never fake a success state.",
   ],
   personalInterests: null,
-  avatarAlt: "Pixel-art illustration of a developer's CRT workstation",
+  avatarAlt: "Pixel-art portrait of Mohsen Aslani wearing glasses and a grey hoodie",
 };
 
-export const avatarPath = "/images/developer-desk.svg";
+export const avatarPath = "/images/about-portrait.webp";

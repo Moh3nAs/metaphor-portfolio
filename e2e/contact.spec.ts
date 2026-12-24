@@ -59,6 +59,10 @@ test.describe("contact form and API", () => {
   test("reports honestly when email delivery is not configured on the server", async ({
     page,
   }) => {
+    test.skip(
+      Boolean(process.env.E2E_BASE_URL),
+      "The managed test server blanks email credentials; an external server may be configured.",
+    );
     await gotoDesktop(page, "/contact");
     const contact = appWindow(page, "Contact");
     await fillContactForm(page);

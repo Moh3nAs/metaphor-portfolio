@@ -1,8 +1,8 @@
 import { existsSync } from "node:fs";
 import { defineConfig } from "@playwright/test";
 
-const PORT = 3100;
-const baseURL = process.env.E2E_BASE_URL ?? `http://127.0.0.1:${PORT}`;
+const E2E_PORT = 3101;
+const baseURL = process.env.E2E_BASE_URL ?? `http://127.0.0.1:${E2E_PORT}`;
 
 /**
  * Playwright's bundled browser download is blocked in some environments, so
@@ -47,9 +47,17 @@ export default defineConfig({
   webServer: process.env.E2E_BASE_URL
     ? undefined
     : {
-        command: `npm run start -- -p ${PORT}`,
+        command: `npm run start -- -p ${E2E_PORT}`,
         url: baseURL,
-        reuseExistingServer: true,
+        // Always launch a fresh server on its own port. Email credentials are
+        // blanked for the test process so the suite never sends real messages,
+        // even when the developer has a configured .env.local.
+        reuseExistingServer: false,
         timeout: 120_000,
+        env: {
+          RESEND_API_KEY: "",
+          CONTACT_TO_EMAIL: "",
+          CONTACT_FROM_EMAIL: "",
+        },
       },
 });

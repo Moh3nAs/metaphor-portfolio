@@ -1993,7 +1993,11 @@ html[data-theme="midnight"] .boot-progress__bar span {
   flex: 1;
   min-height: 0;
   overflow-y: auto;
-  padding: 14px 12px calc(92px + env(safe-area-inset-bottom, 0px));
+  overscroll-behavior: contain;
+  padding: 14px 12px;
+  /* End above the dock/Clippy band so the home scrollbar never runs behind
+     the mascot or dock buttons. */
+  margin-bottom: calc(76px + env(safe-area-inset-bottom, 0px));
 }
 
 .mobile-home__panel {

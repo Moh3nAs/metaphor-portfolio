@@ -23,6 +23,25 @@ test.describe("portfolio applications", () => {
     await expect(page).toHaveURL(/\/notepad$/);
   });
 
+  test("About Me shows the pixel-art portrait with real alt text", async ({ page }) => {
+    await gotoDesktop(page, "/about");
+    const about = appWindow(page, "About Me");
+    await expect(about).toBeVisible();
+
+    const portrait = about.getByRole("img", {
+      name: "Pixel-art portrait of Mohsen Aslani wearing glasses and a grey hoodie",
+    });
+    await expect(portrait).toBeVisible();
+    await expect(portrait).toHaveAttribute("src", "/images/about-portrait.webp");
+    await expect
+      .poll(() =>
+        portrait.evaluate(
+          (image) => image instanceof HTMLImageElement && image.complete && image.naturalWidth > 0,
+        ),
+      )
+      .toBe(true);
+  });
+
   test("Terminal runs real commands, opens apps and refuses to open hidden ones", async ({
     page,
   }) => {
