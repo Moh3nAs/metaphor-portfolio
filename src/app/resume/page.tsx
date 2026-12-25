@@ -1,5 +1,4 @@
 import type { Metadata } from "next";
-import Link from "next/link";
 import { SeoPage } from "@/components/seo/SeoPage";
 import { contactChannels } from "@/content/contact";
 import { resumeAsset, resumeData } from "@/content/resume";
@@ -8,13 +7,12 @@ import { buildPageMetadata } from "@/lib/seo";
 export const metadata: Metadata = buildPageMetadata({
   title: "Resume",
   description:
-    "Resume of Mohsen Aslani, Front-End Developer: professional summary, experience at Bahman Gostar and on an industrial construction platform, technical skills, education and languages.",
+    "Resume of Mohsen Aslani, Front-End Developer: professional summary, experience at Faragostar and Ferinio, technical skills, education and languages.",
   path: "/resume",
   type: "article",
 });
 
 export default function ResumePage() {
-  const configuredChannels = contactChannels.filter((channel) => channel.value !== null && channel.href !== null);
   return (
     <SeoPage>
       <header>
@@ -30,14 +28,9 @@ export default function ResumePage() {
           <a href={resumeAsset.href} download={resumeAsset.downloadName} type="application/pdf">
             Download PDF
           </a>{" "}
-          · The printable version of this page is what &ldquo;Print resume&rdquo; in the Resume app
+          — The printable version of this page is what &ldquo;Print resume&rdquo; in the Resume app
           produces.
         </p>
-        {resumeAsset.isDraft ? (
-          <p className="mt-2 border border-dashed border-win-shadow p-2 text-xs">
-            <strong>Draft resume:</strong> {resumeAsset.note}
-          </p>
-        ) : null}
       </header>
 
       <section>
@@ -86,11 +79,9 @@ export default function ResumePage() {
               {entry.degree}, {entry.field}
             </h3>
             <p className="text-xs">
-              {[entry.institution ?? "Institution not provided", entry.period ?? "Period not provided", entry.location]
-                .filter(Boolean)
-                .join(" · ")}
+              {[entry.institution, entry.period, entry.location].filter(Boolean).join(" — ")}
             </p>
-            <p className="text-xs">{entry.notes}</p>
+            {entry.notes ? <p className="text-xs">{entry.notes}</p> : null}
           </article>
         ))}
       </section>
@@ -108,31 +99,24 @@ export default function ResumePage() {
 
       <section>
         <h2>Contact</h2>
-        {configuredChannels.length > 0 ? (
-          <ul>
-            {configuredChannels.map((channel) => (
-              <li key={channel.id}>
-                {channel.label}:{" "}
-                {channel.href ? (
-                  <a
-                    href={channel.href}
-                    target={channel.external ? "_blank" : undefined}
-                    rel={channel.external ? "noopener noreferrer" : undefined}
-                  >
-                    {channel.value}
-                  </a>
-                ) : (
-                  channel.value
-                )}
-              </li>
-            ))}
-          </ul>
-        ) : (
-          <p>
-            Direct contact details have not been configured yet. Use the{" "}
-            <Link href="/contact">contact page</Link> — nothing is invented here.
-          </p>
-        )}
+        <ul>
+          {contactChannels.map((channel) => (
+            <li key={channel.id}>
+              {channel.label}:{" "}
+              {channel.href ? (
+                <a
+                  href={channel.href}
+                  target={channel.external ? "_blank" : undefined}
+                  rel={channel.external ? "noopener noreferrer" : undefined}
+                >
+                  {channel.value}
+                </a>
+              ) : (
+                channel.value
+              )}
+            </li>
+          ))}
+        </ul>
       </section>
     </SeoPage>
   );

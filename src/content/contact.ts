@@ -3,64 +3,52 @@ export type ContactChannelId = "email" | "phone" | "location" | "linkedin" | "gi
 export interface ContactChannel {
   id: ContactChannelId;
   label: string;
-  /** `null` means the value has not been configured yet. Never rendered as a link. */
-  value: string | null;
+  value: string;
   href: string | null;
-  placeholder: string;
   copyable: boolean;
-  /** Optional `mailto:` / external hint shown when configured. */
+  /** `true` when the link opens an external site in a new tab. */
   external: boolean;
 }
 
-/**
- * Contact details were NOT included in the supplied brief.
- * Add real values here (or configure the contact form in `.env`) before launch.
- * A channel with `value: null` is shown as an explicit placeholder, never as a
- * fake `mailto:` or broken link.
- */
+/** Public contact channels published on Mohsen's resume and supplied for the portfolio. */
 export const contactChannels: ContactChannel[] = [
   {
     id: "email",
     label: "Email",
-    value: null,
-    href: null,
-    placeholder: "Add your public email in src/content/contact.ts",
+    value: "mohsen.aslani7@gmail.com",
+    href: "mailto:mohsen.aslani7@gmail.com",
     copyable: true,
     external: false,
   },
   {
     id: "phone",
     label: "Phone",
-    value: null,
-    href: null,
-    placeholder: "Add a public phone number (or keep this hidden)",
+    value: "0912-712-8516",
+    href: "tel:+989127128516",
     copyable: true,
     external: false,
   },
   {
     id: "location",
     label: "Location",
-    value: null,
+    value: "Tehran, Iran",
     href: null,
-    placeholder: "Add city / country in src/content/contact.ts",
     copyable: false,
     external: false,
   },
   {
     id: "linkedin",
     label: "LinkedIn",
-    value: null,
-    href: null,
-    placeholder: "Add your LinkedIn profile URL",
+    value: "linkedin.com/in/mohsen-aslani-881004238",
+    href: "https://www.linkedin.com/in/mohsen-aslani-881004238",
     copyable: false,
     external: true,
   },
   {
     id: "github",
     label: "GitHub",
-    value: null,
-    href: null,
-    placeholder: "Add your GitHub profile URL",
+    value: "github.com/Moh3nAs",
+    href: "https://github.com/Moh3nAs",
     copyable: false,
     external: true,
   },
@@ -69,6 +57,6 @@ export const contactChannels: ContactChannel[] = [
 export const contactFormConfig = {
   title: "Send a message",
   description:
-    "Messages are validated in the browser and on the server. Delivery requires RESEND_API_KEY, CONTACT_TO_EMAIL and CONTACT_FROM_EMAIL on the server.",
+    "Messages are validated in the browser and on the server, then delivered by email. If email delivery is not configured on the server, the form says so instead of pretending to send.",
   maxMessageLength: 2000,
 } as const;

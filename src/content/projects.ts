@@ -5,107 +5,124 @@ export interface ProjectScreenshot {
   height: number;
 }
 
-export type ProjectStatus = "placeholder" | "published";
-
 export interface Project {
   slug: string;
   name: string;
-  status: ProjectStatus;
   tagline: string;
   summary: string;
-  /** `null` when the real case-study detail has not been supplied. */
-  problem: string | null;
+  problem: string;
   role: string;
   responsibilities: string[];
   technologies: string[];
-  technologiesNote: string | null;
   features: string[];
-  challenges: string | null;
-  solutions: string | null;
+  challenges: string;
+  solutions: string;
   screenshots: ProjectScreenshot[];
+  /** Explains why no screenshots are shown when `screenshots` is empty (e.g. an unreleased product). */
+  screenshotsNote: string | null;
   demoUrl: string | null;
   sourceUrl: string | null;
-  placeholderNote: string | null;
+  /** Explains why demo/source links are absent when both URLs are `null`. */
+  linksNote: string | null;
 }
 
 /**
- * Draft case studies built only from the facts in the supplied brief.
- * They are explicitly marked as placeholders: no client metrics, demo URLs or
- * screenshots have been invented. Replace them with real case studies when
- * the details are available.
+ * Case studies based on Mohsen's resume. The products have not been publicly
+ * released, so no screenshots, demo links or source links are shown; the notes
+ * below explain that instead of inventing media.
  */
 export const projects: Project[] = [
   {
     slug: "organizational-automation-platform",
     name: "Organizational Automation Platform",
-    status: "placeholder",
-    tagline: "A large, bilingual workflow platform rebuilt around reusable front-end building blocks.",
+    tagline:
+      "Version 8 of a large, bilingual organizational automation platform, rebuilt around reusable components.",
     summary:
-      "Placeholder case study based on the Bahman Gostar experience. It covers a platform rebuild with 100+ reusable components/modules, 100+ complex forms, Persian/English localization, OAuth 2.0, and core modules for correspondence, calendar and notifications.",
-    problem: null,
-    role: "Front-End Developer at Bahman Gostar",
+      "Rebuilt version 8 of the organizational automation platform at Faragostar from scratch with Next.js, TypeScript and MUI for a client at Bank Melli scale serving tens of thousands of users. The rebuild replaced full-page reloads with seamless navigation and delivered more than 100 reusable components, nearly 100 complex forms, full Persian/English RTL/LTR support, OAuth 2.0 authentication, and core modules for correspondence, calendar and announcements.",
+    problem:
+      "Version 7 of the platform relied on full-page reloads, which interrupted navigation for a client at Bank Melli scale with tens of thousands of users. Version 8 had to be rebuilt from scratch without a ready-made design, modernizing the UI/UX and replacing inefficient workflows while supporting nearly 100 complex forms and bilingual Persian/English use.",
+    role: "Front-End Developer at Faragostar",
     responsibilities: [
-      "Contributed to rebuilding a large organizational automation platform.",
-      "Built more than 100 reusable components or modules.",
-      "Built more than 100 complex forms.",
-      "Implemented Persian and English localization.",
-      "Integrated OAuth 2.0 authentication.",
-      "Developed correspondence, calendar, and notification modules.",
+      "Rebuilt version 8 of the platform from scratch with Next.js, TypeScript and MUI.",
+      "Replaced full-page reloads with seamless navigation, improving the experience over version 7.",
+      "Designed modular, reusable base components used across more than 100 components.",
+      "Implemented nearly 100 complex forms with React Hook Form and migrated validation from Yup to Zod.",
+      "Implemented core modules including correspondence, calendar and announcements.",
+      "Implemented bilingual Persian/English support with full RTL/LTR and OAuth 2.0 authentication.",
+      "Proactively improved UI/UX and revised inefficient workflows based on current standards, without a ready-made design.",
+      "Designed and applied 15 specialized GitHub Copilot agents to accelerate the development cycle while retaining full ownership of architecture, business logic and output quality control.",
     ],
-    technologies: ["i18n (Persian/English)", "OAuth 2.0"],
-    technologiesNote:
-      "Only technologies explicitly named in the brief for this work are listed. Add the confirmed role-specific stack.",
+    technologies: [
+      "Next.js",
+      "TypeScript",
+      "MUI",
+      "React Hook Form",
+      "Zod",
+      "Yup",
+      "OAuth 2.0",
+      "i18n (Persian/English)",
+      "GitHub Copilot",
+    ],
     features: [
-      "Reusable component and module library (100+).",
-      "Complex data-entry forms (100+).",
-      "Persian/English localization.",
+      "Reusable base component system used across more than 100 components.",
+      "Nearly 100 complex forms with React Hook Form and Zod validation.",
+      "Seamless navigation without full-page reloads.",
+      "Bilingual Persian/English interface with full RTL/LTR support.",
       "OAuth 2.0 authentication.",
-      "Correspondence module.",
-      "Calendar module.",
-      "Notifications module.",
+      "Correspondence, calendar and announcements modules.",
+      "AI-assisted development workflow built on 15 specialized GitHub Copilot agents.",
     ],
-    challenges: null,
-    solutions: null,
+    challenges:
+      "Rebuilding a platform used by tens of thousands of users from scratch without a ready-made design; replacing full-page reloads with seamless navigation; supporting nearly 100 complex forms; migrating validation from Yup to Zod; and delivering full Persian/English RTL/LTR support with OAuth 2.0 authentication.",
+    solutions:
+      "Version 8 was rebuilt with Next.js, TypeScript and MUI around modular reusable components used across more than 100 components. Complex forms moved to React Hook Form with Zod validation, full-page reloads were eliminated, and Persian/English support was implemented with full RTL/LTR and OAuth 2.0. Fifteen specialized GitHub Copilot agents were set up to speed up the development cycle while keeping full ownership of architecture, business logic and output quality control.",
     screenshots: [],
+    screenshotsNote:
+      "The product has not been publicly released yet, so no screenshots are available.",
     demoUrl: null,
     sourceUrl: null,
-    placeholderNote:
-      "Placeholder: project title, screenshots, demo/source links, measurable outcomes, challenges and solutions still need to be supplied and verified.",
+    linksNote:
+      "This is a private client product that has not been publicly released, so there is no public demo or source code.",
   },
   {
     slug: "industrial-construction-platform",
     name: "Industrial Construction Platform",
-    status: "placeholder",
-    tagline: "An independent front-end build for configuring, pricing and tracking industrial structures.",
+    tagline:
+      "A from-scratch industrial construction platform with 3D model interaction, parametric pricing and a complete order workflow.",
     summary:
-      "Placeholder case study based on the industrial platform experience. The platform combines 3D model interaction, material and weight selection, construction recommendations, parametric pricing, order tracking and production reports.",
-    problem: null,
-    role: "Front-End Developer — independently developed the platform",
+      "Built from scratch at Ferinio as the sole developer with Next.js and Tailwind CSS. The platform includes customer and manufacturer panels and connects 3D model interaction, material and weight selection, intelligent construction-method recommendations and parametric pricing with a complete order workflow: stage-based production reports, real-time tracking, design orders, ticketing and chat.",
+    problem:
+      "Industrial construction projects bring together structure geometry, material and weight choices, construction methods, pricing and production status. The platform was built from scratch to bring those steps into one product shared by customers and manufacturers, from 3D configuration through ordering, production reports and real-time tracking.",
+    role: "Front-End Developer at Ferinio — sole developer",
     responsibilities: [
-      "Independently developed the front end of the platform.",
-      "Implemented 3D model interaction.",
-      "Built material and weight selection flows.",
-      "Implemented intelligent construction recommendations.",
-      "Implemented parametric pricing.",
-      "Built order tracking and production reports.",
+      "Built the industrial construction platform from scratch as the sole developer.",
+      "Developed the customer and manufacturer panels with Next.js and Tailwind CSS.",
+      "Implemented real-time interaction with 3D models.",
+      "Built material and weight selection, intelligent construction-method recommendations and parametric pricing.",
+      "Designed the complete order workflow with stage-based production reports and real-time tracking.",
+      "Implemented design orders, ticketing and chat.",
     ],
-    technologies: [],
-    technologiesNote: "The supplied brief does not specify the stack used for this platform.",
+    technologies: ["Next.js", "Tailwind CSS"],
     features: [
-      "3D model interaction.",
+      "Customer and manufacturer panels.",
+      "Real-time 3D model interaction.",
       "Material and weight selection.",
-      "Intelligent construction recommendations.",
+      "Intelligent construction-method recommendations.",
       "Parametric pricing.",
-      "Order tracking.",
-      "Production reports.",
+      "Complete order workflow with stage-based production reports and real-time tracking.",
+      "Design orders, ticketing and chat.",
     ],
-    challenges: null,
-    solutions: null,
+    challenges:
+      "The product had to be built from scratch end to end by one front-end developer, covering both customer and manufacturer panels and connecting 3D model interaction, pricing, design orders, production stages, real-time tracking, ticketing and chat in one interface.",
+    solutions:
+      "Built the front end with Next.js and Tailwind CSS, created the customer and manufacturer panels, implemented real-time 3D model interaction with material and weight selection, intelligent construction-method recommendations and parametric pricing, and designed the complete order workflow with stage-based production reports, real-time tracking, design orders, ticketing and chat.",
     screenshots: [],
+    screenshotsNote:
+      "The product has not been publicly released yet, so no screenshots are available.",
     demoUrl: null,
     sourceUrl: null,
-    placeholderNote:
-      "Placeholder: organization name, stack, screenshots, live demo, source link, measurable outcomes, challenges and solutions still need to be supplied and verified.",
+    linksNote:
+      "The product has not been publicly released yet, so there is no public demo or source code.",
   },
 ];
 

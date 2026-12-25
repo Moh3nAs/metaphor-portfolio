@@ -29,6 +29,7 @@ import {
   recordBestTime,
   type BestTimes,
 } from "@/features/minesweeper/best-times";
+import { usePointerCoarse } from "@/hooks/usePointerCoarse";
 import { useAppReset } from "@/os/runtime/useAppReset";
 import { playSystemSound } from "@/os/sound/soundManager";
 
@@ -47,6 +48,13 @@ const CELL_SIZE: Record<DifficultyId, number> = {
   beginner: 32,
   intermediate: 28,
   expert: 26,
+};
+
+/** Slightly larger cells on touch screens so fingers can hit them reliably. */
+const TOUCH_CELL_SIZE: Record<DifficultyId, number> = {
+  beginner: 36,
+  intermediate: 32,
+  expert: 28,
 };
 
 function formatLed(value: number): string {
@@ -78,6 +86,7 @@ function cellAriaLabel(cell: MinesweeperCell, row: number, col: number, lost: bo
  * touch, full keyboard play (arrows, Enter/Space, F) and persistent best times.
  */
 export default function MinesweeperApp() {
+  const coarsePointer = usePointerCoarse();
   const [difficulty, setDifficulty] = useState<DifficultyId>("beginner");
   const [game, setGame] = useState<MinesweeperState>(() => createGame("beginner"));
   const [elapsed, setElapsed] = useState(0);
@@ -255,7 +264,7 @@ export default function MinesweeperApp() {
   );
 
   const bestTime = bestTimes[difficulty];
-  const cellSize = CELL_SIZE[difficulty];
+  const cellSize = (coarsePointer ? TOUCH_CELL_SIZE : CELL_SIZE)[difficulty];
   const rows = useMemo(() => {
     const result: number[][] = [];
     for (let row = 0; row < game.rows; row += 1) {

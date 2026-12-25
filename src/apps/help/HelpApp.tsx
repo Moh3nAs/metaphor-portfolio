@@ -23,7 +23,7 @@ const HELP_NAV: Array<{ id: HelpSectionId; label: string; icon: typeof Rocket }>
   { id: "shortcuts", label: "Keyboard shortcuts", icon: Keyboard },
   { id: "tips", label: "Tips & tricks", icon: Lightbulb },
   { id: "accessibility", label: "Accessibility", icon: Accessibility },
-  { id: "content", label: "Content & placeholders", icon: PencilRuler },
+  { id: "content", label: "Content status", icon: PencilRuler },
   { id: "troubleshooting", label: "Troubleshooting", icon: Wrench },
 ];
 
@@ -349,43 +349,33 @@ export default function HelpApp() {
 
             <HelpCard
               id="content"
-              title="Content & placeholders"
+              title="Content status"
               icon={<PencilRuler size={15} aria-hidden="true" />}
               sectionRef={(node) => {
                 sectionRefs.current.content = node;
               }}
             >
               <p>
-                This portfolio is honest about what has not been supplied yet. Anything marked as a{" "}
-                <span className="retro-badge retro-badge--warning">Placeholder</span> or{" "}
-                <span className="retro-badge retro-badge--warning">Draft</span> is waiting for real
-                information and has not been invented.
+                Professional details come from Mohsen&apos;s resume. The resume PDF, print view and
+                Resume app all use the same content files.
               </p>
               <ul className="list-disc space-y-1.5 ps-5">
                 <li>
-                  <strong>Resume:</strong> the downloadable PDF is a draft generated from the brief.
-                  Dates, contact details, university and role-specific tools still need review.
+                  <strong>Resume:</strong> the downloadable PDF is generated from the same content
+                  as the Resume app and the print view.
                 </li>
                 <li>
-                  <strong>Project case studies:</strong> both projects are drafts. Screenshots,
-                  demo/source links, measurable outcomes, challenges and solutions are marked as
-                  placeholders.
+                  <strong>Project case studies:</strong> both featured products have not been
+                  publicly released, so screenshots and public demo or source links are not shown.
                 </li>
                 <li>
-                  <strong>Experience:</strong> employment dates, the industrial platform&apos;s
-                  organization name and role-specific stacks are not shown until confirmed.
+                  <strong>Contact:</strong> email, phone, location, LinkedIn and GitHub are listed
+                  in Contact and on the resume. The message form reports honestly when server-side
+                  email delivery is not configured or fails.
                 </li>
                 <li>
-                  <strong>Contact:</strong> direct channels (email, phone, location, social links)
-                  are not configured, so no links are shown. The message form reports honestly when
-                  server-side email delivery is not configured.
-                </li>
-                <li>
-                  <strong>About:</strong> location and personal interests are placeholders.
-                </li>
-                <li>
-                  <strong>Language:</strong> English is the only active language. Persian/RTL is
-                  planned but not implemented.
+                  <strong>Language:</strong> English is the only active interface language.
+                  Persian/RTL is planned but not implemented.
                 </li>
               </ul>
               <p className="text-xs text-win-muted">

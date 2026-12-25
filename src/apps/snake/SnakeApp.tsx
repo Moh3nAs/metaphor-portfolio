@@ -7,7 +7,7 @@ import {
   useRef,
   useState,
   type KeyboardEvent,
-  type TouchEvent,
+  type PointerEvent,
 } from "react";
 import { RetroButton } from "@/components/ui/RetroControls";
 import {
@@ -24,6 +24,7 @@ import {
   type Direction,
   type SnakeState,
 } from "@/features/snake/engine";
+import { directionFromSwipe } from "@/features/snake/gestures";
 import { loadSnakeHighScore, saveSnakeHighScore } from "@/features/snake/storage";
 import { useAppReset } from "@/os/runtime/useAppReset";
 import { playSystemSound } from "@/os/sound/soundManager";
@@ -36,7 +37,6 @@ interface SnakeAppProps {
 const CELL_PX = 20;
 const BOARD_WIDTH = SNAKE_COLS * CELL_PX;
 const BOARD_HEIGHT = SNAKE_ROWS * CELL_PX;
-const SWIPE_THRESHOLD_PX = 24;
 
 const KEY_DIRECTIONS: Record<string, Direction> = {
   ArrowUp: "up",
@@ -139,7 +139,7 @@ export default function SnakeApp({ className }: SnakeAppProps) {
   const gameRef = useRef(game);
   const highScoreRef = useRef(highScore);
   const canvasRef = useRef<HTMLCanvasElement>(null);
-  const touchStartRef = useRef<{ x: number; y: number } | null>(null);
+  const swipeRef = useRef<{ pointerId: number; x: number; y: number } | null>(null);
 
   const commitGame = useCallback((next: SnakeState) => {
     const previous = gameRef.current;
@@ -249,22 +249,43 @@ export default function SnakeApp({ className }: SnakeAppProps) {
     }
   };
 
-  const handleTouchStart = (event: TouchEvent<HTMLCanvasElement>) => {
-    const touch = event.touches[0];
-    if (!touch) return;
-    touchStartRef.current = { x: touch.clientX, y: touch.clientY };
+  const handlePointerDown = (event: PointerEvent<HTMLCanvasElement>) => {
+    if (event.pointerType === "mouse" && event.button !== 0) return;
+    swipeRef.current = { pointerId: event.pointerId, x: event.clientX, y: event.clientY };
+    try {
+      event.currentTarget.setPointerCapture(event.pointerId);
+    } catch {
+      // Pointer capture is best-effort (unsupported in some older browsers).
+    }
   };
 
-  const handleTouchEnd = (event: TouchEvent<HTMLCanvasElement>) => {
-    const start = touchStartRef.current;
-    touchStartRef.current = null;
-    const touch = event.changedTouches[0];
-    if (!start || !touch) return;
-    const dx = touch.clientX - start.x;
-    const dy = touch.clientY - start.y;
-    if (Math.max(Math.abs(dx), Math.abs(dy)) < SWIPE_THRESHOLD_PX) return;
-    if (Math.abs(dx) > Math.abs(dy)) steer(dx > 0 ? "right" : "left");
-    else steer(dy > 0 ? "down" : "up");
+  const processSwipe = (event: PointerEvent<HTMLCanvasElement>) => {
+    const swipe = swipeRef.current;
+    if (!swipe || swipe.pointerId !== event.pointerId) return;
+    const direction = directionFromSwipe(event.clientX - swipe.x, event.clientY - swipe.y);
+    if (!direction) return;
+    steer(direction);
+    // Reset the origin so a continuous drag can chain turns without lifting.
+    swipe.x = event.clientX;
+    swipe.y = event.clientY;
+  };
+
+  const clearSwipe = (event: PointerEvent<HTMLCanvasElement>) => {
+    const swipe = swipeRef.current;
+    if (!swipe || swipe.pointerId !== event.pointerId) return;
+    swipeRef.current = null;
+    try {
+      if (event.currentTarget.hasPointerCapture(event.pointerId)) {
+        event.currentTarget.releasePointerCapture(event.pointerId);
+      }
+    } catch {
+      // Releasing a capture that was never granted is harmless.
+    }
+  };
+
+  const handlePointerEnd = (event: PointerEvent<HTMLCanvasElement>) => {
+    processSwipe(event);
+    clearSwipe(event);
   };
 
   const statusLabel =
@@ -280,6 +301,7 @@ export default function SnakeApp({ className }: SnakeAppProps) {
 
   const isPlaying = game.status === "running";
   const canPause = game.status === "running" || game.status === "paused";
+  const aimedDirection = game.pendingDirections[game.pendingDirections.length - 1] ?? game.direction;
 
   return (
     <div
@@ -318,12 +340,15 @@ export default function SnakeApp({ className }: SnakeAppProps) {
             height={BOARD_HEIGHT}
             tabIndex={0}
             role="img"
-            aria-label={`Snake board. ${statusLabel}. Score ${game.score}, length ${game.snake.length}. Use arrow keys or W A S D to steer.`}
-            className="pixelated block h-auto w-[min(76vw,360px)] max-w-full touch-none select-none focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--focus-ring)]"
+            aria-label={`Snake board. ${statusLabel}. Score ${game.score}, length ${game.snake.length}. Direction: ${aimedDirection}. Use arrow keys, W A S D, or swipe on the board to steer.`}
+            className="pixelated block h-auto w-[min(86vw,360px)] max-w-full touch-none select-none focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--focus-ring)]"
             style={{ aspectRatio: `${SNAKE_COLS} / ${SNAKE_ROWS}`, imageRendering: "pixelated" }}
-            onClick={() => canvasRef.current?.focus()}
-            onTouchStart={handleTouchStart}
-            onTouchEnd={handleTouchEnd}
+            onClick={() => canvasRef.current?.focus({ preventScroll: true })}
+            onContextMenu={(event) => event.preventDefault()}
+            onPointerDown={handlePointerDown}
+            onPointerMove={processSwipe}
+            onPointerUp={handlePointerEnd}
+            onPointerCancel={clearSwipe}
           />
 
           {game.status !== "running" ? (
@@ -400,8 +425,8 @@ export default function SnakeApp({ className }: SnakeAppProps) {
         </div>
 
         <p className="max-w-[46ch] text-center text-xs leading-relaxed text-win-muted">
-          Arrows or W A S D steer · Space pauses · Enter starts. On touch screens, swipe on the board
-          or use the pad. Each apple is {POINTS_PER_FOOD} points.
+          Swipe on the board or use the pad on touch screens. Keyboard: arrows or W A S D steer,
+          Space pauses, Enter starts. Each apple is {POINTS_PER_FOOD} points.
         </p>
       </div>
 

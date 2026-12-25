@@ -2,74 +2,68 @@ export interface ExperienceEntry {
   id: string;
   organization: string;
   role: string;
-  /** `null` when the period was not supplied in the source brief. */
-  period: string | null;
+  period: string;
   summary: string;
   highlights: string[];
   technologies: string[];
-  techNote: string | null;
-  placeholderFields: string[];
 }
 
-/**
- * Professional experience transcribed from the supplied brief.
- * Company names, dates and role-specific stacks that were not supplied are
- * intentionally marked as placeholders instead of being invented.
- */
+/** Professional experience transcribed from Mohsen's resume. */
 export const experience: ExperienceEntry[] = [
   {
-    id: "bahman-gostar",
-    organization: "Bahman Gostar",
+    id: "faragostar",
+    organization: "Faragostar",
     role: "Front-End Developer",
-    period: null,
+    period: "Jan 2024 – Present",
     summary:
-      "Rebuilt a large organizational automation platform with a reusable component system, complex forms and bilingual support.",
+      "Rebuilt version 8 of a large organizational automation platform from scratch for a client at Bank Melli scale with tens of thousands of users.",
     highlights: [
-      "Rebuilt a large organizational automation platform.",
-      "Built more than 100 reusable components or modules and more than 100 complex forms.",
-      "Implemented Persian and English localization across the platform.",
-      "Integrated OAuth 2.0 authentication.",
-      "Developed core system modules for correspondence, calendar, and notifications.",
+      "Rebuilt version 8 of the organizational automation platform from scratch with Next.js, TypeScript and MUI for a client at Bank Melli scale, serving tens of thousands of users.",
+      "Improved the user experience over version 7 by eliminating full-page reloads and enabling seamless navigation.",
+      "Designed modular, reusable base components used across more than 100 components.",
+      "Implemented nearly 100 complex forms with React Hook Form and migrated validation from Yup to Zod.",
+      "Implemented the core system modules, including correspondence, calendar and announcements.",
+      "Implemented bilingual Persian/English support with full RTL/LTR and OAuth 2.0 authentication.",
+      "Proactively improved UI/UX and revised inefficient workflows based on current standards, without a ready-made design.",
+      "Designed and applied 15 specialized GitHub Copilot agents to accelerate the development cycle while retaining full ownership of architecture, business logic and output quality control.",
     ],
-    technologies: ["i18n (Persian/English)", "OAuth 2.0"],
-    techNote:
-      "The supplied brief lists the primary stack separately (Next.js, React, TypeScript and related tools). Role-specific tools should be confirmed before publishing.",
-    placeholderFields: ["period"],
+    technologies: [
+      "Next.js",
+      "TypeScript",
+      "MUI",
+      "React Hook Form",
+      "Zod",
+      "Yup",
+      "OAuth 2.0",
+      "i18n (Persian/English)",
+      "GitHub Copilot",
+    ],
   },
   {
-    id: "industrial-construction-platform",
-    organization: "Industrial construction platform",
+    id: "ferinio",
+    organization: "Ferinio",
     role: "Front-End Developer",
-    period: null,
+    period: "Oct 2022 – Jan 2024",
     summary:
-      "Independently developed an industrial construction platform that connects 3D models, material selection, recommendations and pricing.",
+      "Independently built an industrial construction platform from scratch with Next.js and Tailwind CSS, covering 3D model interaction, material selection, pricing and a complete order workflow.",
     highlights: [
-      "Independently developed the platform end to end on the front end.",
-      "Enabled interaction with 3D models.",
-      "Built material and weight selection workflows.",
-      "Implemented intelligent construction recommendations.",
-      "Implemented parametric pricing.",
-      "Built order tracking and production reports.",
+      "Built the industrial construction platform from scratch with Next.js and Tailwind CSS as the sole developer, including the customer and manufacturer panels.",
+      "Implemented real-time interaction with 3D models, material and weight selection, intelligent construction-method recommendations, and parametric pricing.",
+      "Designed the complete order workflow with stage-based production reports and real-time tracking, design orders, ticketing and chat.",
     ],
-    technologies: [],
-    techNote:
-      "The supplied brief does not name the organization or its front-end stack. Add both once confirmed.",
-    placeholderFields: ["organizationName", "period", "technologies"],
+    technologies: ["Next.js", "Tailwind CSS"],
   },
   {
-    id: "civil-engineering-background",
-    organization: "Civil Engineering & Consulting",
-    role: "Engineering background",
-    period: null,
+    id: "tarh-va-taavon",
+    organization: "Tarh va Taavon Consulting Engineers",
+    role: "Civil Engineer",
+    period: "2018 – 2021",
     summary:
-      "Civil Engineering background with consulting engineering experience on large-scale infrastructure and construction projects.",
+      "Worked in civil engineering consulting on the design of large-scale infrastructure, water, road and building projects.",
     highlights: [
-      "Consulting engineering experience.",
-      "Worked on large-scale infrastructure and construction projects.",
-      "Hold a Master's degree in Civil Engineering.",
+      "Designed large-scale projects including the courthouses of Shahr-e Kord and Isfahan, underground water structures, Bustan roads in Qom, and the Andisheh Cultural Center.",
+      "Worked with AutoCAD, ETABS, SAFE and Civil 3D.",
     ],
-    technologies: [],
-    techNote: "Companies, roles, dates and project names for this background were not supplied.",
-    placeholderFields: ["organizationName", "period", "roleTitle"],
+    technologies: ["AutoCAD", "ETABS", "SAFE", "Civil 3D"],
   },
 ];

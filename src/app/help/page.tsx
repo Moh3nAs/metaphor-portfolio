@@ -63,13 +63,13 @@ export default function HelpPage() {
       </div>
 
       <div className="seo-card">
-        <h2>Honest placeholders</h2>
+        <h2>Content status</h2>
         <p>
-          Information that was not supplied for Mohsen&apos;s brief — contact details, employment
-          dates, role-specific stacks, project screenshots and outcomes — is marked as a placeholder
-          or draft in the content files rather than invented. Persian/RTL translation is planned but
-          not implemented yet. See the <Link href="/resume">draft resume</Link> and{" "}
-          <Link href="/contact">contact page</Link> for current status.
+          Professional details come from Mohsen&apos;s resume. The downloadable PDF and the print
+          view are generated from the same content as the Resume app. The two featured projects have
+          not been publicly released, so screenshots and public demo or source links are not shown.
+          Persian/RTL translation is planned but not implemented yet; the interface is English-only.
+          See the <Link href="/resume">resume</Link> and <Link href="/contact">contact page</Link>.
         </p>
       </div>
 

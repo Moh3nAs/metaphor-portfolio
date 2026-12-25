@@ -4,15 +4,12 @@ import { profile } from "@/content/profile";
 import { skillCategories, skills } from "@/content/skills";
 
 /**
- * Downloadable resume asset. This PDF was generated from the supplied brief
- * and must be reviewed/replaced with Mohsen's final resume before publishing.
+ * Downloadable resume asset. The PDF is generated from the same content as the
+ * Resume app and the print-optimised /resume page.
  */
 export const resumeAsset = {
   href: "/resume/mohsen-aslani-resume.pdf",
   downloadName: "Mohsen-Aslani-Resume.pdf",
-  isDraft: true,
-  note:
-    "Draft generated from the supplied brief. Dates, contact details, university and role-specific tools still need to be verified.",
 } as const;
 
 export function getSkillsByCategory() {
@@ -29,7 +26,7 @@ export const resumeData = {
     id: entry.id,
     organization: entry.organization,
     role: entry.role,
-    period: entry.period ?? "Period not provided",
+    period: entry.period,
     highlights: entry.highlights,
     technologies: entry.technologies,
   })),

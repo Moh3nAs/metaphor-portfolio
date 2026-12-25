@@ -7,7 +7,7 @@ import { buildPageMetadata } from "@/lib/seo";
 export const metadata: Metadata = buildPageMetadata({
   title: "Experience",
   description:
-    "Professional experience of Mohsen Aslani: rebuilding a large organizational automation platform at Bahman Gostar, independently developing an industrial construction platform, and a Civil Engineering background.",
+    "Professional experience of Mohsen Aslani: rebuilding a large organizational automation platform at Faragostar, independently developing an industrial construction platform at Ferinio, and a Civil Engineering background.",
   path: "/experience",
   type: "article",
 });
@@ -18,8 +18,7 @@ export default function ExperiencePage() {
       <h1>Experience</h1>
       <p className="max-w-[72ch]">
         Front-End Developer with experience in large organizational platforms and industrial
-        construction software. Employment dates and details that were not supplied are marked as
-        placeholders rather than invented.
+        construction software, following a Civil Engineering background in consulting.
       </p>
 
       {experience.map((entry) => (
@@ -27,9 +26,7 @@ export default function ExperiencePage() {
           <h2>
             {entry.role} — {entry.organization}
           </h2>
-          <p className="text-xs font-bold">
-            {entry.period ?? "Period not provided (placeholder)"}
-          </p>
+          <p className="text-xs font-bold">{entry.period}</p>
           <p className="mt-2">{entry.summary}</p>
           <ul>
             {entry.highlights.map((highlight) => (
@@ -37,10 +34,8 @@ export default function ExperiencePage() {
             ))}
           </ul>
           <p className="mt-2 text-xs">
-            <strong>Named technologies:</strong>{" "}
-            {entry.technologies.length > 0 ? entry.technologies.join(", ") : "Not specified in the supplied brief."}
+            <strong>Named technologies:</strong> {entry.technologies.join(", ")}
           </p>
-          {entry.techNote ? <p className="mt-1 text-xs">{entry.techNote}</p> : null}
         </article>
       ))}
 

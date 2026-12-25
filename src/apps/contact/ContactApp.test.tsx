@@ -35,10 +35,26 @@ describe("ContactApp", () => {
     vi.stubGlobal("fetch", fetchMock);
   });
 
-  it("explains that direct channels are not configured instead of showing fake links", () => {
+  it("shows the real public contact channels as working links and copyable details", () => {
     render(<ContactApp />);
-    expect(screen.getByText("Not configured yet")).toBeInTheDocument();
-    expect(screen.queryByRole("link")).toBeNull();
+    expect(screen.getByRole("link", { name: "mohsen.aslani7@gmail.com" })).toHaveAttribute(
+      "href",
+      "mailto:mohsen.aslani7@gmail.com",
+    );
+    expect(screen.getByRole("link", { name: "0912-712-8516" })).toHaveAttribute(
+      "href",
+      "tel:+989127128516",
+    );
+    expect(screen.getByText("Tehran, Iran")).toBeInTheDocument();
+    expect(screen.getByRole("link", { name: "linkedin.com/in/mohsen-aslani-881004238" })).toHaveAttribute(
+      "href",
+      "https://www.linkedin.com/in/mohsen-aslani-881004238",
+    );
+    expect(screen.getByRole("link", { name: "github.com/Moh3nAs" })).toHaveAttribute(
+      "href",
+      "https://github.com/Moh3nAs",
+    );
+    expect(screen.queryByText("Not configured yet")).toBeNull();
   });
 
   it("blocks invalid submissions on the client and focuses the first invalid field", async () => {

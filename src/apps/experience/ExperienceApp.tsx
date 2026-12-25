@@ -1,21 +1,13 @@
 "use client";
 
-import { Building2, CalendarClock, CheckCircle2, Info } from "lucide-react";
+import { Building2, CalendarClock, CheckCircle2 } from "lucide-react";
 import { useState } from "react";
 import { PixelIcon } from "@/components/ui/PixelIcon";
 import { experience } from "@/content/experience";
 
-const PLACEHOLDER_LABELS: Record<string, string> = {
-  period: "Period / dates",
-  organizationName: "Organization name",
-  technologies: "Role-specific technologies",
-  roleTitle: "Role title",
-};
-
 /**
- * Experience: company records presented as selectable folders with a detail
- * pane. Fields that were not present in the brief are labelled as editable
- * placeholders instead of being invented.
+ * Experience: career records presented as selectable folders with a detail
+ * pane, all sourced from Mohsen's resume.
  */
 export default function ExperienceApp() {
   const [selectedId, setSelectedId] = useState<string>(experience[0]?.id ?? "");
@@ -35,8 +27,7 @@ export default function ExperienceApp() {
         <p className="app-header__eyebrow">Experience</p>
         <h1 className="app-header__title">Career records</h1>
         <p className="app-header__description">
-          Professional experience from the supplied brief, organised as folders. Missing dates and
-          company names stay marked as placeholders.
+          Professional experience from Mohsen&apos;s resume, organised as folders.
         </p>
       </header>
 
@@ -92,17 +83,10 @@ export default function ExperienceApp() {
                 </p>
               </div>
               <div className="text-xs">
-                {selected.period ? (
-                  <span className="retro-tag">
-                    <CalendarClock size={12} className="me-1" aria-hidden="true" />
-                    {selected.period}
-                  </span>
-                ) : (
-                  <span className="retro-tag">
-                    <CalendarClock size={12} className="me-1" aria-hidden="true" />
-                    Period not provided
-                  </span>
-                )}
+                <span className="retro-tag">
+                  <CalendarClock size={12} className="me-1" aria-hidden="true" />
+                  {selected.period}
+                </span>
               </div>
             </div>
 
@@ -124,40 +108,13 @@ export default function ExperienceApp() {
             </ul>
 
             <h3 className="mt-4 font-pixel text-xs">TECHNOLOGIES NAMED FOR THIS WORK</h3>
-            {selected.technologies.length > 0 ? (
-              <ul className="mt-2 flex flex-wrap gap-1.5">
-                {selected.technologies.map((technology) => (
-                  <li key={technology} className="retro-tag">
-                    {technology}
-                  </li>
-                ))}
-              </ul>
-            ) : (
-              <p className="mt-1 text-xs text-win-muted">None specified in the supplied brief.</p>
-            )}
-            {selected.techNote ? (
-              <p className="mt-2 flex gap-2 border border-dashed border-win-shadow p-2 text-xs leading-relaxed text-win-muted">
-                <Info size={14} className="mt-0.5 shrink-0" aria-hidden="true" />
-                <span>{selected.techNote}</span>
-              </p>
-            ) : null}
-
-            {selected.placeholderFields.length > 0 ? (
-              <div className="mt-4">
-                <h3 className="font-pixel text-xs">EDITABLE PLACEHOLDERS</h3>
-                <ul className="mt-2 flex flex-wrap gap-1.5">
-                  {selected.placeholderFields.map((field) => (
-                    <li key={field} className="retro-badge retro-badge--warning normal-case">
-                      {PLACEHOLDER_LABELS[field] ?? field}
-                    </li>
-                  ))}
-                </ul>
-                <p className="mt-2 text-xs text-win-muted">
-                  Update these fields in <code className="font-mono">src/content/experience.ts</code>
-                  . Nothing is displayed as fact until you add it.
-                </p>
-              </div>
-            ) : null}
+            <ul className="mt-2 flex flex-wrap gap-1.5">
+              {selected.technologies.map((technology) => (
+                <li key={technology} className="retro-tag">
+                  {technology}
+                </li>
+              ))}
+            </ul>
           </div>
         </section>
       </div>

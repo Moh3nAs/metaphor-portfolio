@@ -1,4 +1,4 @@
-"use client";
+﻿"use client";
 
 import { AlertTriangle, CheckCircle2, Copy, Send } from "lucide-react";
 import { useRef, useState, type ChangeEvent, type FormEvent } from "react";
@@ -32,14 +32,14 @@ const FIELD_META: Record<
 > = {
   name: { label: "Your name", type: "text", autoComplete: "name", placeholder: "e.g. Alex Recruiter" },
   email: { label: "Email address", type: "email", autoComplete: "email", placeholder: "you@company.com" },
-  subject: { label: "Subject", type: "text", autoComplete: "off", placeholder: "Role opportunity, project, question…" },
-  message: { label: "Message", type: "text", autoComplete: "off", placeholder: "Tell Mohsen a little about the role, project or question…" },
+  subject: { label: "Subject", type: "text", autoComplete: "off", placeholder: "Role opportunity, project, questionâ€¦" },
+  message: { label: "Message", type: "text", autoComplete: "off", placeholder: "Tell Mohsen a little about the role, project or questionâ€¦" },
 };
 
 /**
  * Contact: configured channels (never fake links) plus a message form that
  * validates in the browser, posts to /api/contact and reports the real server
- * outcome — including when email delivery has not been configured yet.
+ * outcome â€” including when email delivery has not been configured yet.
  */
 export default function ContactApp() {
   const [values, setValues] = useState<ContactFormValues>(EMPTY_CONTACT_FORM);
@@ -48,8 +48,6 @@ export default function ContactApp() {
   const formRef = useRef<HTMLFormElement>(null);
 
   const isSubmitting = submission.kind === "submitting";
-  const configuredChannels = contactChannels.filter((channel) => channel.value !== null);
-  const placeholderChannels = contactChannels.filter((channel) => channel.value === null);
 
   const focusFirstInvalid = (errors: ContactFieldErrors) => {
     const firstField = FIELD_ORDER.find((field) => errors[field]);
@@ -105,7 +103,7 @@ export default function ContactApp() {
       setSubmission({
         kind: "error",
         message:
-          "Could not reach the server. Check your internet connection and try again — your message was not sent.",
+          "Could not reach the server. Check your internet connection and try again â€” your message was not sent.",
       });
       return;
     }
@@ -215,60 +213,37 @@ export default function ContactApp() {
             <h2 id="contact-channels-heading" className="font-pixel text-sm">
               CONTACT CHANNELS
             </h2>
-            {configuredChannels.length === 0 ? (
-              <div className="flex gap-2.5 border-2 border-dashed border-win-shadow bg-win-field p-3 text-sm">
-                <AlertTriangle
-                  size={18}
-                  className="mt-0.5 shrink-0"
-                  style={{ color: "var(--warning)" }}
-                  aria-hidden="true"
-                />
-                <div className="space-y-1.5">
-                  <p className="retro-badge retro-badge--warning">Not configured yet</p>
-                  <p className="leading-relaxed">
-                    Direct contact details (email, phone, social profiles) were not included in the
-                    supplied brief, so no links are shown and nothing has been invented.
-                  </p>
-                  <p className="text-xs leading-relaxed text-win-muted">
-                    The site owner can add them in{" "}
-                    <code className="font-mono">src/content/contact.ts</code>. Until then, use the
-                    message form if email delivery is configured on the server.
-                  </p>
-                </div>
-              </div>
-            ) : (
-              <ul className="space-y-2">
-                {configuredChannels.map((channel) => (
-                  <li key={channel.id} className="app-card flex items-center gap-3 p-3">
-                    <div className="min-w-0 flex-1">
-                      <p className="text-xs font-bold">{channel.label}</p>
-                      {channel.href ? (
-                        <a
-                          href={channel.href}
-                          className="retro-link break-all text-sm"
-                          target={channel.external ? "_blank" : undefined}
-                          rel={channel.external ? "noopener noreferrer" : undefined}
-                        >
-                          {channel.value}
-                        </a>
-                      ) : (
-                        <p className="break-all text-sm">{channel.value}</p>
-                      )}
-                    </div>
-                    {channel.copyable && channel.value ? (
-                      <RetroButton
-                        compact
-                        aria-label={`Copy ${channel.label}`}
-                        onClick={() => copyValue(channel.value ?? "", channel.label)}
+            <ul className="space-y-2">
+              {contactChannels.map((channel) => (
+                <li key={channel.id} className="app-card flex items-center gap-3 p-3">
+                  <div className="min-w-0 flex-1">
+                    <p className="text-xs font-bold">{channel.label}</p>
+                    {channel.href ? (
+                      <a
+                        href={channel.href}
+                        className="retro-link break-all text-sm"
+                        target={channel.external ? "_blank" : undefined}
+                        rel={channel.external ? "noopener noreferrer" : undefined}
                       >
-                        <Copy size={13} aria-hidden="true" />
-                        Copy
-                      </RetroButton>
-                    ) : null}
-                  </li>
-                ))}
-              </ul>
-            )}
+                        {channel.value}
+                      </a>
+                    ) : (
+                      <p className="break-all text-sm">{channel.value}</p>
+                    )}
+                  </div>
+                  {channel.copyable ? (
+                    <RetroButton
+                      compact
+                      aria-label={`Copy ${channel.label}`}
+                      onClick={() => copyValue(channel.value, channel.label)}
+                    >
+                      <Copy size={13} aria-hidden="true" />
+                      Copy
+                    </RetroButton>
+                  ) : null}
+                </li>
+              ))}
+            </ul>
 
             <div className="app-card space-y-1.5 p-3 text-xs leading-relaxed text-win-muted">
               <p className="flex items-center gap-2 font-pixel text-[10px] text-win-text">
@@ -283,12 +258,6 @@ export default function ContactApp() {
               </p>
             </div>
 
-            {placeholderChannels.length > 0 && configuredChannels.length > 0 ? (
-              <p className="text-xs text-win-muted">
-                Some channels are still placeholders in{" "}
-                <code className="font-mono">src/content/contact.ts</code>.
-              </p>
-            ) : null}
           </section>
 
           <section aria-labelledby="contact-form-heading" className="min-w-0">
@@ -458,11 +427,11 @@ export default function ContactApp() {
                 <div className="flex flex-wrap items-center gap-3 pt-1">
                   <RetroButton type="submit" disabled={isSubmitting}>
                     <Send size={14} aria-hidden="true" />
-                    {isSubmitting ? "Sending…" : "Send message"}
+                    {isSubmitting ? "Sendingâ€¦" : "Send message"}
                   </RetroButton>
                   {isSubmitting ? (
                     <span className="text-xs text-win-muted" role="status">
-                      Contacting the server…
+                      Contacting the serverâ€¦
                     </span>
                   ) : null}
                 </div>

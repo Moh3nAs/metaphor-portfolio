@@ -1,20 +1,11 @@
 "use client";
 
-import Image from "next/image";
 import { Briefcase, FolderOpen, Mail, MapPin, Sparkles } from "lucide-react";
+import Image from "next/image";
 import { PixelIcon } from "@/components/ui/PixelIcon";
 import { RetroButton } from "@/components/ui/RetroControls";
 import { avatarPath, profile } from "@/content/profile";
 import { useAppRuntime } from "@/os/runtime/AppRuntimeContext";
-
-function PlaceholderNote({ children }: { children: string }) {
-  return (
-    <p className="border border-dashed border-win-shadow px-2 py-1.5 text-xs leading-relaxed text-win-muted">
-      <span className="retro-badge retro-badge--warning me-1.5 align-middle">Placeholder</span>
-      {children}
-    </p>
-  );
-}
 
 /** About Me: the personal and professional profile, rendered from content data. */
 export default function AboutApp() {
@@ -64,14 +55,9 @@ export default function AboutApp() {
                 <MapPin size={14} className="mt-0.5 shrink-0" aria-hidden="true" />
                 <span>
                   <strong className="block">Location</strong>
-                  {profile.location ?? "Not supplied yet"}
+                  {profile.location}
                 </span>
               </p>
-              {profile.location === null ? (
-                <PlaceholderNote>
-                  Location was not included in the brief. Add it to src/content/profile.ts.
-                </PlaceholderNote>
-              ) : null}
             </section>
           </aside>
 
@@ -133,20 +119,11 @@ export default function AboutApp() {
               <h2 id="about-personal-heading" className="font-pixel text-sm">
                 BEYOND CODE
               </h2>
-              {profile.personalInterests ? (
-                <ul className="mt-2 list-disc space-y-1 ps-5 text-sm">
-                  {profile.personalInterests.map((interest) => (
-                    <li key={interest}>{interest}</li>
-                  ))}
-                </ul>
-              ) : (
-                <div className="mt-2">
-                  <PlaceholderNote>
-                    Personal interests were not part of the supplied brief, so nothing has been
-                    invented here. Add them to src/content/profile.ts when ready.
-                  </PlaceholderNote>
-                </div>
-              )}
+              <ul className="mt-2 list-disc space-y-1 ps-5 text-sm">
+                {profile.personalInterests.map((interest) => (
+                  <li key={interest}>{interest}</li>
+                ))}
+              </ul>
             </section>
           </div>
         </div>

@@ -33,9 +33,10 @@ The same routes also render crawlable, server-rendered portfolio pages underneat
 - **16 registered applications** — portfolio pages, Notepad, Paint, Terminal, Minesweeper, Snake, Control Panel, My Computer, Recycle Bin, Help and the hidden Secret room.
 - **Direct URLs for every app** — refreshing keeps the open window; browser back and forward stay synchronized with window history.
 - **Mobile shell** — below 768px wide, routes open in a touch full-screen shell with a launcher, independently scrolling app views, a dismissible "Best experienced on desktop" tip and a reserved bottom band for the dock and Clippy.
+- **Touch controls** — coarse-pointer devices get finger-sized buttons, inputs and mobile header controls. Snake can be steered by swiping directly on the board, and Minesweeper switches to larger cells with Flag mode for touch.
 - **SEO and no-JavaScript fallback** — server-rendered portfolio pages, unique metadata, JSON-LD, sitemap, robots, 404 handling and a print-ready resume.
 - **Accessibility** — keyboard navigation, focus management, semantic roles, visible focus rings, reduced-motion support, high-contrast mode and larger text.
-- **Explicit placeholders** — personal details that were not supplied are clearly labelled instead of invented.
+- **Resume-backed content** — profile, experience, education, skills and contact details come from Mohsen's resume. Unreleased products clearly explain why screenshots and public links are unavailable instead of inventing them.
 
 **Jump to:** [Tech stack](#tech-stack) · [Quick start](#quick-start) · [Environment variables](#environment-variables) · [Routes and applications](#routes-and-applications) · [Architecture](#architecture) · [Extending the OS](#extending-the-os) · [Testing](#testing) · [Deployment](#deployment)
 
@@ -98,7 +99,7 @@ Copy `.env.example` to `.env.local`. None of these are required to run or test t
 
 | Variable | Scope | Purpose |
 | --- | --- | --- |
-| `NEXT_PUBLIC_SITE_URL` | Public (build time) | Canonical origin for metadata, Open Graph, sitemap, robots and JSON-LD. Defaults to `https://mohsen-aslani.example` (placeholder). Set the real domain before deploying. |
+| `NEXT_PUBLIC_SITE_URL` | Public (build time) | Canonical origin for metadata, Open Graph, sitemap, robots and JSON-LD. Defaults to `https://mohsen-aslani.example` until the final deployment domain is set. Set the real domain before deploying. |
 | `RESEND_API_KEY` | Server only | Resend API key used by `POST /api/contact` |
 | `CONTACT_TO_EMAIL` | Server only | Destination address for contact messages |
 | `CONTACT_FROM_EMAIL` | Server only | Verified sender address for Resend |
@@ -117,12 +118,12 @@ Every application has a real, direct-loadable URL. Visiting it on desktop opens 
 | --- | --- | --- | --- |
 | `/` | Desktop | — | Taskbar, icons, Start menu |
 | `/about` | About Me | Programs | Profile, philosophy, background |
-| `/experience` | Experience | Programs | Company records; unsupplied fields shown as placeholders |
+| `/experience` | Experience | Programs | Company records from the resume |
 | `/projects` | Projects | Programs | Project folder explorer |
-| `/projects/[slug]` | Projects | Programs | Case-study detail view; drafts explicitly labelled |
+| `/projects/[slug]` | Projects | Programs | Case-study detail view with honest release status |
 | `/skills` | Skills | Programs | Installed-component view of skills |
 | `/resume` | Resume | Programs | Structured resume, print view, PDF download (`/resume/mohsen-aslani-resume.pdf`) |
-| `/contact` | Contact | Programs | Channels (explicit placeholders) + validated form |
+| `/contact` | Contact | Programs | Direct contact channels + validated form |
 | `/my-computer` | My Computer | Programs | Filesystem-style launcher for portfolio apps |
 | `/control-panel` | Control Panel | Settings | Wallpaper, theme, motion, text size, contrast, sound, Clippy, window limit |
 | `/notepad` | Notepad | Accessories | Auto-saving local note, `.txt` download |
@@ -232,34 +233,31 @@ The interface is currently **English-only**. Persian/RTL is not implemented; Con
 
 ---
 
-## Content and placeholder status
+## Content status
 
 All professional information lives in `src/content/`:
 
 | File | Contents |
 | --- | --- |
-| `profile.ts` | Name, role, bio, Persian name, portrait path/alt, location/interests (nullable placeholders) |
-| `experience.ts` | Company records and roles |
-| `projects.ts` | Case studies (`slug`, name, summary, placeholders) |
+| `profile.ts` | Name, role, bio, Persian name, portrait path/alt, location and interests |
+| `experience.ts` | Company records, periods, highlights and named technologies from the resume |
+| `projects.ts` | Case studies (`slug`, name, summary, problem, features, challenges, solutions) |
 | `skills.ts` | Skill groups and levels/labels |
-| `education.ts` | Education entries |
+| `education.ts` | Education entries and languages |
 | `resume.ts` | Print/PDF resume structure composed from the above |
-| `contact.ts` | Contact channels (`value: null` = not configured) and form copy |
+| `contact.ts` | Public contact channels and form copy |
 | `clippy/messages.ts` | Clippy lines |
 | `easter-eggs/registry.ts` | Easter-egg definitions and Konami sequence |
 | `games/metadata.ts` | Game metadata |
 
-### Placeholder status
+### Current content notes
 
-The brief used to build this portfolio did not include every personal detail. Rather than inventing facts, missing data is represented explicitly and labelled in the UI:
+- Contact channels (email, phone, Tehran location, LinkedIn and GitHub) are published in `src/content/contact.ts` and shown in the Contact app, contact page and resume.
+- Profile location, personal interests, experience, education and languages are populated from the supplied resume and details.
+- Both featured project case studies are published from resume facts. The products have not been publicly released, so they show no screenshots and no public demo or source links; the UI explains this instead of inventing media.
+- Email delivery requires the three Resend environment variables. Until they are set, the contact form validates normally and honestly reports that delivery is not configured instead of claiming a message was sent.
 
-- Contact channels (email, phone, location, social profiles) are **not configured** — the Contact app shows "Not configured yet" and no fake links.
-- Location and personal interests in the profile are `null` and rendered as "Not provided yet".
-- Experience fields not supplied (periods, organization names, role titles, role-specific technologies) render as visible placeholders.
-- Project case studies are marked **Draft placeholder**; real screenshots, metrics, links and outcomes still need to be supplied and verified.
-- Email delivery requires the Resend environment variables; until then the contact form honestly reports that it is not configured.
-
-Replace these in `src/content/*` (and set environment variables) before publishing as final. The resume PDF is generated from `/resume`; regenerate it with `npm run assets:documents` after editing resume content.
+The resume PDF is generated from `/resume`; regenerate it with `npm run assets:documents` (against a running production server) after editing resume content. The production domain still needs to be set through `NEXT_PUBLIC_SITE_URL` before deployment.
 
 ---
 

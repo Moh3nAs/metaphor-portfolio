@@ -43,23 +43,13 @@ export default async function ProjectDetailPage({ params }: ProjectPageProps) {
         <Link href="/projects">Projects</Link> / {project.name}
       </p>
       <h1>{project.name}</h1>
-      <p className="text-sm font-bold">
-        {project.role} · {project.status === "placeholder" ? "Draft case study" : "Published"}
-      </p>
+      <p className="text-sm font-bold">{project.role}</p>
       <p className="mt-3 max-w-[72ch] text-base">{project.tagline}</p>
       <p className="mt-3 max-w-[72ch]">{project.summary}</p>
 
-      {project.placeholderNote ? (
-        <div className="seo-card">
-          <p className="text-sm">
-            <strong>Status:</strong> {project.placeholderNote}
-          </p>
-        </div>
-      ) : null}
-
       <div className="seo-card">
         <h2>Problem</h2>
-        <p>{project.problem ?? "Not supplied yet (placeholder)."}</p>
+        <p>{project.problem}</p>
         <h2>Responsibilities</h2>
         <ul>
           {project.responsibilities.map((item) => (
@@ -76,29 +66,26 @@ export default async function ProjectDetailPage({ params }: ProjectPageProps) {
 
       <div className="seo-card">
         <h2>Technologies</h2>
-        <p>
-          {project.technologies.length > 0
-            ? project.technologies.join(", ")
-            : "No technologies have been confirmed for this project yet."}
-        </p>
-        {project.technologiesNote ? <p className="text-xs">{project.technologiesNote}</p> : null}
+        <p>{project.technologies.join(", ")}</p>
         <h2>Challenges &amp; solutions</h2>
         <p>
-          <strong>Challenge:</strong> {project.challenges ?? "Not supplied yet (placeholder)."}
+          <strong>Challenge:</strong> {project.challenges}
         </p>
         <p>
-          <strong>Solution:</strong> {project.solutions ?? "Not supplied yet (placeholder)."}
+          <strong>Solution:</strong> {project.solutions}
         </p>
+        <h2>Screenshots</h2>
+        <p>{project.screenshotsNote ?? "No screenshots are available for this project."}</p>
         <h2>Links</h2>
         <p>
           {project.demoUrl || project.sourceUrl
             ? "Project links are listed in the Projects app."
-            : "No live demo or public source link has been supplied yet."}
+            : (project.linksNote ?? "No public demo or source link is available.")}
         </p>
       </div>
 
       <p className="mt-4">
-        <Link href="/projects">Back to all projects</Link> · <Link href="/contact">Contact Mohsen</Link>
+        <Link href="/projects">Back to all projects</Link> — <Link href="/contact">Contact Mohsen</Link>
       </p>
     </SeoPage>
   );

@@ -52,8 +52,8 @@ export default function SkillsApp() {
           <p className="app-header__eyebrow">Skills</p>
           <h1 className="app-header__title">Installed components</h1>
           <p className="app-header__description">
-            {skills.length} technologies and capabilities from the supplied brief, grouped by what
-            they help build. Labels are factual groupings — there are no made-up percentages.
+            {skills.length} technologies and capabilities from Mohsen&apos;s resume, grouped by
+            what they help build. Labels are factual groupings — there are no made-up percentages.
           </p>
         </header>
 

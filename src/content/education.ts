@@ -2,11 +2,10 @@ export interface EducationEntry {
   id: string;
   degree: string;
   field: string;
-  institution: string | null;
-  period: string | null;
-  location: string | null;
-  notes: string;
-  placeholderFields: string[];
+  institution: string;
+  period: string;
+  location: string;
+  notes: string | null;
 }
 
 export interface LanguageEntry {
@@ -15,18 +14,16 @@ export interface LanguageEntry {
   level: string;
 }
 
-/** Education and language facts from the supplied brief. */
+/** Education and language facts from Mohsen's resume. */
 export const education: EducationEntry[] = [
   {
     id: "civil-engineering-masters",
     degree: "Master's degree",
     field: "Civil Engineering",
-    institution: null,
-    period: null,
-    location: null,
-    notes:
-      "Field and degree level come from the supplied brief. University, graduation dates, location, and honors were not included.",
-    placeholderFields: ["institution", "period", "location"],
+    institution: "Islamic Azad University, Hamedan",
+    period: "2016 – 2020",
+    location: "Hamedan, Iran",
+    notes: null,
   },
 ];
 

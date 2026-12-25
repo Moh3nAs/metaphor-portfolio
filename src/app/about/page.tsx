@@ -31,14 +31,10 @@ export default function AboutPage() {
       <div className="seo-card">
         <h2>Details</h2>
         <p>
-          <strong>Location:</strong>{" "}
-          {profile.location ?? "Not provided yet — add it in src/content/profile.ts."}
+          <strong>Location:</strong> {profile.location}
         </p>
         <p>
-          <strong>Personal interests:</strong>{" "}
-          {profile.personalInterests && profile.personalInterests.length > 0
-            ? profile.personalInterests.join(", ")
-            : "Not provided yet — add them in src/content/profile.ts."}
+          <strong>Personal interests:</strong> {profile.personalInterests.join(", ")}
         </p>
       </div>
 

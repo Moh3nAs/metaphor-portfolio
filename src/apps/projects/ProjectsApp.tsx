@@ -1,7 +1,6 @@
 "use client";
 
 import {
-  AlertTriangle,
   ArrowLeft,
   CheckCircle2,
   ExternalLink,
@@ -21,18 +20,6 @@ import { getProjectBySlug, projects, type Project } from "@/content/projects";
 import { getPathname } from "@/os/application-registry/metadata";
 import { useAppRuntime } from "@/os/runtime/AppRuntimeContext";
 
-function PlaceholderBox({ label, children }: { label: string; children: string }) {
-  return (
-    <div className="border border-dashed border-win-shadow bg-win-field p-3 text-sm">
-      <p className="mb-1 flex items-center gap-2 text-xs font-bold uppercase tracking-wide text-win-muted">
-        <span className="retro-badge retro-badge--warning">Placeholder</span>
-        {label}
-      </p>
-      <p className="leading-relaxed text-win-text">{children}</p>
-    </div>
-  );
-}
-
 function ProjectsList() {
   const runtime = useAppRuntime();
   const [selectedId, setSelectedId] = useState<string | null>(null);
@@ -43,8 +30,7 @@ function ProjectsList() {
     description: project.tagline,
     icon: "projects",
     kind: "folder",
-    meta: "Draft case study",
-    badge: "DRAFT",
+    meta: "Case study",
   }));
 
   const handleOpen = (item: ExplorerItem) => {
@@ -71,13 +57,10 @@ function ProjectsList() {
               Each folder opens a detailed viewer. Select a folder and choose Open, or double-click
               it.
             </p>
-            <div className="border border-dashed border-win-shadow p-2 text-[11px] leading-relaxed">
-              <span className="retro-badge retro-badge--warning mb-1.5">Draft</span>
-              <p>
-                Both case studies are marked as placeholders. Real screenshots, links, metrics and
-                challenges still need to be supplied and verified.
-              </p>
-            </div>
+            <p className="text-[11px] leading-relaxed text-win-muted">
+              Both products have not been publicly released, so screenshots and public demo or
+              source links are not shown.
+            </p>
           </div>
         }
       />
@@ -88,15 +71,12 @@ function ProjectsList() {
 function ProjectDetail({ project }: { project: Project }) {
   const runtime = useAppRuntime();
   const otherProjects = projects.filter((entry) => entry.slug !== project.slug);
-  const isPlaceholder = project.status === "placeholder";
 
   return (
     <div className="app-page">
       <div className="app-scroll">
         <header className="app-header">
-          <p className="app-header__eyebrow">
-            Project case study {isPlaceholder ? "· Draft placeholder" : ""}
-          </p>
+          <p className="app-header__eyebrow">Project case study</p>
           <h1 className="app-header__title">{project.name}</h1>
           <p className="app-header__description">{project.tagline}</p>
         </header>
@@ -109,21 +89,6 @@ function ProjectDetail({ project }: { project: Project }) {
         </div>
 
         <div className="app-section space-y-4">
-          {project.placeholderNote ? (
-            <div className="flex gap-2.5 border-2 border-dashed border-win-shadow bg-win-field p-3 text-sm">
-              <AlertTriangle
-                size={18}
-                className="mt-0.5 shrink-0"
-                style={{ color: "var(--warning)" }}
-                aria-hidden="true"
-              />
-              <div>
-                <p className="retro-badge retro-badge--warning mb-1.5">Draft case study</p>
-                <p className="leading-relaxed">{project.placeholderNote}</p>
-              </div>
-            </div>
-          ) : null}
-
           <section className="app-card" aria-labelledby="project-summary-heading">
             <h2 id="project-summary-heading" className="font-pixel text-sm">
               SUMMARY
@@ -143,16 +108,7 @@ function ProjectDetail({ project }: { project: Project }) {
                 <Target size={14} aria-hidden="true" />
                 PROBLEM
               </h2>
-              <div className="mt-2">
-                {project.problem ? (
-                  <p className="text-sm leading-relaxed">{project.problem}</p>
-                ) : (
-                  <PlaceholderBox label="Problem statement not supplied">
-                    The real problem statement has not been provided yet. Add it to this project in
-                    src/content/projects.ts before publishing.
-                  </PlaceholderBox>
-                )}
-              </div>
+              <p className="mt-2 text-sm leading-relaxed">{project.problem}</p>
             </section>
 
             <section className="app-card" aria-labelledby="project-tech-heading">
@@ -160,23 +116,13 @@ function ProjectDetail({ project }: { project: Project }) {
                 <Puzzle size={14} aria-hidden="true" />
                 TECHNOLOGIES
               </h2>
-              {project.technologies.length > 0 ? (
-                <ul className="mt-2 flex flex-wrap gap-1.5">
-                  {project.technologies.map((technology) => (
-                    <li key={technology} className="retro-tag">
-                      {technology}
-                    </li>
-                  ))}
-                </ul>
-              ) : (
-                <p className="mt-2 text-sm text-win-muted">None specified in the supplied brief.</p>
-              )}
-              {project.technologiesNote ? (
-                <p className="mt-2 flex gap-2 text-xs leading-relaxed text-win-muted">
-                  <Info size={13} className="mt-0.5 shrink-0" aria-hidden="true" />
-                  <span>{project.technologiesNote}</span>
-                </p>
-              ) : null}
+              <ul className="mt-2 flex flex-wrap gap-1.5">
+                {project.technologies.map((technology) => (
+                  <li key={technology} className="retro-tag">
+                    {technology}
+                  </li>
+                ))}
+              </ul>
             </section>
           </div>
 
@@ -232,16 +178,7 @@ function ProjectDetail({ project }: { project: Project }) {
                 <Lightbulb size={14} aria-hidden="true" />
                 CHALLENGES
               </h2>
-              <div className="mt-2">
-                {project.challenges ? (
-                  <p className="text-sm leading-relaxed">{project.challenges}</p>
-                ) : (
-                  <PlaceholderBox label="Challenges not supplied">
-                    Specific challenges and constraints for this project have not been documented
-                    yet. Add them once they are confirmed.
-                  </PlaceholderBox>
-                )}
-              </div>
+              <p className="mt-2 text-sm leading-relaxed">{project.challenges}</p>
             </section>
 
             <section className="app-card" aria-labelledby="project-solutions-heading">
@@ -252,16 +189,7 @@ function ProjectDetail({ project }: { project: Project }) {
                 <Lightbulb size={14} aria-hidden="true" />
                 SOLUTIONS &amp; OUTCOMES
               </h2>
-              <div className="mt-2">
-                {project.solutions ? (
-                  <p className="text-sm leading-relaxed">{project.solutions}</p>
-                ) : (
-                  <PlaceholderBox label="Solutions and outcomes not supplied">
-                    No solutions, measurable outcomes or metrics have been invented. Add verified
-                    details when available.
-                  </PlaceholderBox>
-                )}
-              </div>
+              <p className="mt-2 text-sm leading-relaxed">{project.solutions}</p>
             </section>
           </div>
 
@@ -287,12 +215,10 @@ function ProjectDetail({ project }: { project: Project }) {
                 ))}
               </div>
             ) : (
-              <div className="mt-2">
-                <PlaceholderBox label="No screenshots supplied">
-                  Real screenshots of this project are not available yet, so none are shown. Add
-                  verified images to the project entry in src/content/projects.ts.
-                </PlaceholderBox>
-              </div>
+              <p className="mt-2 flex gap-2 text-sm leading-relaxed text-win-muted">
+                <ImageOff size={15} className="mt-0.5 shrink-0" aria-hidden="true" />
+                <span>{project.screenshotsNote ?? "No screenshots are available for this project."}</span>
+              </p>
             )}
           </section>
 
@@ -315,7 +241,7 @@ function ProjectDetail({ project }: { project: Project }) {
                     <span className="sr-only">(opens in a new tab)</span>
                   </a>
                 ) : (
-                  <span className="text-win-muted">Not available yet</span>
+                  <span className="text-win-muted">Not publicly available</span>
                 )}
               </li>
               <li className="flex flex-wrap items-center gap-2">
@@ -332,10 +258,16 @@ function ProjectDetail({ project }: { project: Project }) {
                     <span className="sr-only">(opens in a new tab)</span>
                   </a>
                 ) : (
-                  <span className="text-win-muted">Not available yet</span>
+                  <span className="text-win-muted">Not publicly available</span>
                 )}
               </li>
             </ul>
+            {project.linksNote ? (
+              <p className="mt-2 flex gap-2 text-xs leading-relaxed text-win-muted">
+                <Info size={13} className="mt-0.5 shrink-0" aria-hidden="true" />
+                <span>{project.linksNote}</span>
+              </p>
+            ) : null}
           </section>
 
           {otherProjects.length > 0 ? (

@@ -13,7 +13,7 @@ export interface ClippyMessage {
 /**
  * Rule-based personality for Clippy. All messages are local content: no
  * external AI service, no network requests, and no claims about experience
- * that were not supplied.
+ * beyond Mohsen's resume and profile.
  */
 export const clippyMessages: ClippyMessage[] = [
   // Desktop / general
@@ -89,7 +89,7 @@ export const clippyMessages: ClippyMessage[] = [
     id: "projects-2",
     context: "projects",
     trigger: "context",
-    text: "These case studies are marked as placeholders until the real details arrive. Honest, right?",
+    text: "These products haven't gone public yet, so no screenshots — but the case studies are all here.",
   },
 
   // Skills
@@ -131,7 +131,7 @@ export const clippyMessages: ClippyMessage[] = [
     id: "contact-2",
     context: "contact",
     trigger: "context",
-    text: "Contact details aren't configured yet? A good recruiter still knows how to use the form.",
+    text: "Email, phone and LinkedIn are right there. The message form works too, unless the server forgot its keys.",
   },
 
   // Control Panel

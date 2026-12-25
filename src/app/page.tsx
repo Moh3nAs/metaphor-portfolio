@@ -54,12 +54,12 @@ export default function HomePage() {
             <Link href="/about">About Me</Link> — full profile, approach to work and background.
           </li>
           <li>
-            <Link href="/experience">Experience</Link> — Bahman Gostar, the industrial construction
-            platform and Civil Engineering background.
+            <Link href="/experience">Experience</Link> — Faragostar and Ferinio front-end roles,
+            plus a Civil Engineering background.
           </li>
           <li>
-            <Link href="/projects">Projects</Link> — two draft case studies with responsibilities,
-            features and honest placeholders.
+            <Link href="/projects">Projects</Link> — case studies with responsibilities, features,
+            challenges and solutions.
           </li>
           <li>
             <Link href="/skills">Skills</Link> — {skills.length} technologies and capabilities

@@ -33,7 +33,7 @@ const COMPUTER_ITEMS: ComputerItem[] = [
     item: {
       id: "experience",
       name: "Experience",
-      description: "Bahman Gostar, the industrial construction platform and engineering background.",
+      description: "Faragostar, Ferinio and a Civil Engineering background.",
       icon: "experience",
       kind: "folder",
       meta: "Career records",
@@ -45,7 +45,7 @@ const COMPUTER_ITEMS: ComputerItem[] = [
     item: {
       id: "projects",
       name: "Projects",
-      description: "Draft case studies for the two featured projects.",
+      description: "Case studies for the two featured projects.",
       icon: "projects",
       kind: "folder",
       meta: "Case studies",

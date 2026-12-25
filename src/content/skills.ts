@@ -87,7 +87,7 @@ export const skillCategories: SkillCategory[] = [
 ];
 
 /**
- * Skills supplied in the brief. `label` only uses factual groupings such as
+ * Skills from Mohsen's resume. `label` only uses factual groupings such as
  * "Core stack"; it never uses arbitrary percentages.
  */
 export const skills: Skill[] = [

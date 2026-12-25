@@ -127,4 +127,56 @@ test.describe("mobile OS shell", () => {
     await expect(page.locator(".mobile-os")).toBeVisible();
     await expectNoPageScroll(page);
   });
+
+  test("touch controls: swiping steers Snake and touch targets are finger-sized", async ({
+    page,
+  }) => {
+    await page.goto("/games/snake");
+    await dismissBoot(page);
+
+    const snakeView = page.getByRole("region", { name: "Snake application" });
+    await expect(snakeView).toBeVisible();
+    const board = snakeView.locator("canvas[role='img']");
+    await expect(board).toHaveAttribute("aria-label", /Ready to play/);
+
+    const box = await board.boundingBox();
+    if (!box) throw new Error("Snake board has no bounding box");
+    const x = box.x + box.width / 2;
+    const y = box.y + box.height / 2;
+    const gesture = {
+      pointerId: 7,
+      pointerType: "touch",
+      isPrimary: true,
+      button: 0,
+      bubbles: true,
+    };
+    await board.dispatchEvent("pointerdown", { ...gesture, clientX: x, clientY: y });
+    await board.dispatchEvent("pointermove", { ...gesture, clientX: x, clientY: y - 60 });
+    await board.dispatchEvent("pointerup", { ...gesture, clientX: x, clientY: y - 60 });
+
+    await expect(board).toHaveAttribute("aria-label", /Playing/);
+    await expect(board).toHaveAttribute("aria-label", /Direction: up/);
+
+    const headerButtons = snakeView.locator(".mobile-app-view__icon-btn");
+    const headerCount = await headerButtons.count();
+    expect(headerCount).toBeGreaterThan(0);
+    for (let index = 0; index < headerCount; index += 1) {
+      const buttonBox = await headerButtons.nth(index).boundingBox();
+      if (!buttonBox) throw new Error(`Mobile header button ${index} has no bounding box`);
+      expect(buttonBox.width).toBeGreaterThanOrEqual(44);
+      expect(buttonBox.height).toBeGreaterThanOrEqual(44);
+    }
+
+    await page.goto("/games/minesweeper");
+    const minesweeperView = page.getByRole("region", { name: "Minesweeper application" });
+    await expect(minesweeperView).toBeVisible();
+    const firstCell = minesweeperView.locator(".minesweeper-cell").first();
+    await expect
+      .poll(async () => {
+        const cellBox = await firstCell.boundingBox();
+        return cellBox?.width ?? 0;
+      })
+      .toBeGreaterThanOrEqual(36);
+    await expectNoPageScroll(page);
+  });
 });

@@ -157,7 +157,7 @@ function aboutCommand(): TerminalResult {
 function experienceCommand(): TerminalResult {
   const lines: TerminalLine[] = [line("EXPERIENCE", "accent"), blank()];
   for (const entry of experience) {
-    lines.push(line(`${entry.organization} — ${entry.role}`, "warning"));
+    lines.push(line(`${entry.organization} — ${entry.role} (${entry.period})`, "warning"));
     lines.push(line(`  ${entry.summary}`));
     for (const highlight of entry.highlights) {
       lines.push(line(`  • ${highlight}`));
@@ -167,7 +167,6 @@ function experienceCommand(): TerminalResult {
     }
     lines.push(blank());
   }
-  lines.push(line("Dates, company names and role-specific stacks not in the brief are placeholders.", "muted"));
   lines.push(line("Run 'open experience' to browse the records.", "muted"));
   return { lines };
 }
@@ -181,7 +180,7 @@ function projectsCommand(): TerminalResult {
     lines.push(blank());
   }
   lines.push(line("Open one with: open projects <slug>", "muted"));
-  lines.push(line("Both case studies are drafts based on the supplied brief.", "muted"));
+  lines.push(line("Both products are unreleased, so screenshots and public links are not shown.", "muted"));
   return { lines };
 }
 
@@ -203,7 +202,7 @@ function resumeCommand(): TerminalResult {
       blank(),
       line(profile.shortBio),
       blank(),
-      line(`Draft PDF: ${resumeAsset.href}`, "warning"),
+      line(`PDF: ${resumeAsset.href}`, "warning"),
       line("Printing the Resume app prints a clean, print-optimised copy.", "muted"),
       line("Run 'open resume' to view, download or print it.", "muted"),
     ],
@@ -211,15 +210,9 @@ function resumeCommand(): TerminalResult {
 }
 
 function contactCommand(): TerminalResult {
-  const configured = contactChannels.filter((channel) => channel.value !== null);
   const lines: TerminalLine[] = [line("CONTACT", "accent"), blank()];
-  if (configured.length === 0) {
-    lines.push(line("Direct contact channels are not configured yet in src/content/contact.ts.", "warning"));
-    lines.push(line("No email, phone, location or social link has been invented.", "muted"));
-  } else {
-    for (const channel of configured) {
-      lines.push(line(`${channel.label}: ${channel.value ?? ""}`));
-    }
+  for (const channel of contactChannels) {
+    lines.push(line(`${channel.label}: ${channel.value}`));
   }
   lines.push(blank());
   lines.push(line("Message form: POST /api/contact (validated, rate-limited)."));

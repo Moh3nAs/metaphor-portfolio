@@ -16,8 +16,8 @@ export default function ProjectsPage() {
     <SeoPage>
       <h1>Projects</h1>
       <p className="max-w-[72ch]">
-        Case studies based only on the facts supplied in Mohsen&apos;s brief. Both are marked as
-        drafts: screenshots, demo links, measurable outcomes and challenges have not been invented.
+        Case studies based on Mohsen&apos;s work. Both products have not been publicly released, so
+        screenshots and public demo or source links are not available.
       </p>
 
       {projects.map((project) => (
@@ -25,9 +25,7 @@ export default function ProjectsPage() {
           <h2>
             <Link href={`/projects/${project.slug}`}>{project.name}</Link>
           </h2>
-          <p className="text-xs font-bold">
-            {project.role} · {project.status === "placeholder" ? "Draft case study" : "Published"}
-          </p>
+          <p className="text-xs font-bold">{project.role}</p>
           <p className="mt-2">{project.summary}</p>
           <p className="mt-2">
             <Link href={`/projects/${project.slug}`}>Read the case study</Link>

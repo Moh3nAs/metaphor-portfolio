@@ -2098,8 +2098,8 @@ html[data-theme="midnight"] .boot-progress__bar span {
   display: flex;
   align-items: center;
   gap: 8px;
-  min-height: 48px;
-  padding: 6px 8px;
+  min-height: 52px;
+  padding: 4px 8px;
   background: linear-gradient(90deg, var(--titlebar-from), var(--titlebar-to));
   color: #ffffff;
   flex-shrink: 0;
@@ -2113,6 +2113,31 @@ html[data-theme="midnight"] .boot-progress__bar span {
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;
+}
+
+.mobile-app-view__icon-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  width: 44px;
+  height: 44px;
+  padding: 0;
+  background: var(--win-gray);
+  color: var(--win-text);
+  border: 0;
+  border-radius: 0;
+  box-shadow: var(--bevel-raised);
+  touch-action: manipulation;
+}
+
+.mobile-app-view__icon-btn:active {
+  box-shadow: var(--bevel-sunken);
+}
+
+.mobile-app-view__icon-btn:focus-visible {
+  outline: 2px dotted var(--focus-ring);
+  outline-offset: 2px;
 }
 
 .mobile-app-view__content {
@@ -2151,8 +2176,8 @@ html[data-theme="midnight"] .boot-progress__bar span {
   align-items: center;
   justify-content: center;
   flex-shrink: 0;
-  width: 36px;
-  height: 36px;
+  width: 44px;
+  height: 44px;
   padding: 0;
   background: transparent;
   color: #1a1a1a;
@@ -2346,5 +2371,53 @@ html[data-motion="reduced"] *::after {
 @media (max-width: 767px) {
   :root {
     --taskbar-height: 0px;
+  }
+}
+
+/* Coarse-pointer (touch) devices: enlarge tap targets without altering the
+   mouse-driven desktop layout. */
+@media (pointer: coarse) {
+  :root {
+    --titlebar-height: 40px;
+  }
+
+  .retro-btn,
+  .retro-btn--compact {
+    min-height: 44px;
+  }
+
+  .retro-btn--compact {
+    min-width: 44px;
+  }
+
+  .retro-icon-btn {
+    min-width: 44px;
+    min-height: 44px;
+  }
+
+  .retro-input,
+  .retro-textarea,
+  .retro-select {
+    min-height: 44px;
+    /* 16px keeps mobile Safari from zooming in when a field is focused. */
+    font-size: 16px;
+  }
+
+  .terminal-input-line {
+    min-height: 44px;
+  }
+
+  .terminal-input {
+    font-size: 16px;
+  }
+
+  .paint-swatch {
+    width: 36px;
+    height: 36px;
+  }
+
+  .window-control {
+    width: 34px;
+    height: 32px;
   }
 }
