@@ -88,6 +88,9 @@ On first visit the boot screen plays once per browser; **Skip intro** jumps stra
 | `npm test` | Vitest unit and component tests (`src/**/*.test.{ts,tsx}`) |
 | `npm run test:watch` | Vitest watch mode |
 | `npm run test:e2e` | Playwright end-to-end suite (`e2e/`) |
+| `npm run preview` | Builds the Cloudflare Workers bundle and serves it locally with Wrangler |
+| `npm run deploy` | Builds and deploys the portfolio to Cloudflare Workers |
+| `npm run upload` | Builds and uploads a new Worker version without deploying it |
 | `npm run assets:generate` | Regenerates pixel-art icons, wallpapers, OG cover SVG and favicon |
 | `npm run assets:documents` | Regenerates `public/images/og-cover.png` and `public/resume/mohsen-aslani-resume.pdf` from a running production server |
 
@@ -99,10 +102,12 @@ Copy `.env.example` to `.env.local`. None of these are required to run or test t
 
 | Variable | Scope | Purpose |
 | --- | --- | --- |
-| `NEXT_PUBLIC_SITE_URL` | Public (build time) | Canonical origin for metadata, Open Graph, sitemap, robots and JSON-LD. Defaults to `https://mohsen-aslani.example` until the final deployment domain is set. Set the real domain before deploying. |
-| `RESEND_API_KEY` | Server only | Resend API key used by `POST /api/contact` |
-| `CONTACT_TO_EMAIL` | Server only | Destination address for contact messages |
-| `CONTACT_FROM_EMAIL` | Server only | Verified sender address for Resend |
+| `NEXT_PUBLIC_SITE_URL` | Public (build time) | Canonical origin for metadata, Open Graph, sitemap, robots and JSON-LD. Defaults to `https://mohsen-aslani.example` until the final deployment domain is set. Set the real domain before `npm run deploy` and redeploy whenever it changes. |
+| `RESEND_API_KEY` | Server only (runtime) | Resend API key used by `POST /api/contact` |
+| `CONTACT_TO_EMAIL` | Server only (runtime) | Destination address for contact messages |
+| `CONTACT_FROM_EMAIL` | Server only (runtime) | Verified sender address for Resend |
+
+Locally these are read from `.env.local` by both `next dev`/`next start` and `npm run preview`. On Cloudflare Workers the three Resend variables must be Worker secrets (see [Deployment](#deployment)); they are read at runtime. `NEXT_PUBLIC_SITE_URL` is inlined into the static build and must be present when `npm run deploy` builds.
 
 **Contact delivery is intentionally explicit.** If the three Resend variables are missing, the contact form still validates in the browser and on the server, and the API returns `503 { code: "not_configured" }`. The UI reports that the message was **not** sent. No message is ever reported as delivered unless the email provider accepted it.
 
@@ -314,9 +319,47 @@ npm run test:e2e
 
 ## Deployment
 
-- Build with `NEXT_PUBLIC_SITE_URL` set to the real origin so canonical/OG/sitemap URLs are correct.
-- `POST /api/contact` runs on the Node.js runtime (needs outbound HTTPS to Resend). Configure the three Resend variables for real delivery. Without them the endpoint reports `not_configured`.
-- Security headers (`X-Content-Type-Options`, `X-Frame-Options`, `Referrer-Policy`, `Permissions-Policy`) and disabled `X-Powered-By` are set in `next.config.ts`.
+The portfolio deploys to **Cloudflare Workers** through [`@opennextjs/cloudflare`](https://opennext.js.org/cloudflare) (OpenNext). The committed configuration consists of:
+
+- `wrangler.jsonc` — Worker name (`mohsen-os-98`), compatibility date and flags, static asset binding, the self-reference service binding and `keep_vars: true` so dashboard/Worker secrets survive later deployments.
+- `open-next.config.ts` — default Cloudflare config. The site is static/SSG with no ISR or on-demand revalidation, so no R2 incremental cache or image binding is configured (all `next/image` usages are `unoptimized`).
+- `public/_headers` — immutable long-lived caching for hashed `/_next/static/*` files served by Workers Static Assets.
+- `next.config.ts` — calls `initOpenNextCloudflareForDev()` for local development.
+- `.env.example` — documents the environment variables; real values never belong in git.
+
+### First deploy
+
+1. Authenticate Wrangler with the Cloudflare account that owns the Worker:
+   ```bash
+   npx wrangler login
+   ```
+2. Build and deploy:
+   ```bash
+   $env:NEXT_PUBLIC_SITE_URL = "https://your-final-origin.example"   # PowerShell; use the real origin
+   npm run deploy
+   ```
+   The first deploy creates the `mohsen-os-98` Worker and exposes it at `https://mohsen-os-98.<your-subdomain>.workers.dev`.
+3. Set the runtime secrets for contact delivery:
+   ```bash
+   npx wrangler secret put RESEND_API_KEY
+   npx wrangler secret put CONTACT_TO_EMAIL
+   npx wrangler secret put CONTACT_FROM_EMAIL
+   ```
+   Without these, `POST /api/contact` returns `503 { code: "not_configured" }` and the UI states the message was not sent.
+4. After adding a custom domain in Cloudflare (Workers & Pages → the Worker → Settings → Domains & Routes), set `NEXT_PUBLIC_SITE_URL` to that origin and run `npm run deploy` again so metadata, sitemap and JSON-LD use it.
+
+Local checks before deploying:
+
+```bash
+npm run preview        # builds the Worker and serves it with Wrangler on http://localhost:8787
+```
+
+### Notes and caveats
+
+- OpenNext prints a compatibility warning on Windows. The build works locally, but if you hit runtime/build issues on Windows, build under WSL or connect the repository to Cloudflare Workers Builds.
+- With Workers Builds, set `NEXT_PUBLIC_SITE_URL` and the runtime variables in the dashboard's build/runtime settings; set the Resend variables as secrets.
+- The contact API rate limit (5 POSTs per 10 minutes per client) is held in process memory. On Workers each isolate keeps its own counter, so it is best-effort rather than global; add a Cloudflare WAF rate-limiting rule if stricter abuse protection is needed.
+- `public/_headers` only applies to static assets served directly by Workers Static Assets; HTML, API routes and security headers from `next.config.ts` run through the Worker.
 - No analytics, tracking or secrets are shipped to the client. Notes, settings, best times and unlock progress stay in `localStorage`.
 
 ---
