@@ -1,12 +1,13 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { SeoPage } from "@/components/seo/SeoPage";
+import { NOTEPAD_MAX_NOTES } from "@/features/notepad/storage";
 import { buildPageMetadata } from "@/lib/seo";
 
 export const metadata: Metadata = buildPageMetadata({
   title: "Notepad",
   description:
-    "A simple retro Notepad built into Mohsen OS 98. Notes auto-save locally in your browser and can be downloaded as plain text.",
+    "A plain text Notepad built into Mohsen OS 98. Write notes, name them, save up to three on the desktop, reopen them later and download them as plain text.",
   path: "/notepad",
 });
 
@@ -15,18 +16,22 @@ export default function NotepadPage() {
     <SeoPage>
       <h1>Notepad</h1>
       <p className="max-w-[72ch]">
-        Notepad is an interactive note editor included with Mohsen OS 98. Open it from the desktop
-        or Start → Accessories to write notes; your text is validated and auto-saved to this
-        browser&apos;s local storage, never sent to a server.
+        Notepad is the plain text editor included with Mohsen OS 98. Open it from the desktop or
+        Start → Accessories and start typing. Saving asks for a name and places the note on the
+        desktop as an icon, up to {NOTEPAD_MAX_NOTES} saved notes. Saved notes can be reopened from
+        their desktop icon or from the saved-notes strip inside Notepad. Nothing is sent to a
+        server: notes are validated and stored in this browser&apos;s local storage.
       </p>
       <div className="seo-card">
         <h2>Features</h2>
         <ul>
-          <li>Auto-save while typing plus Ctrl+S for an immediate save.</li>
-          <li>Line, word and character counts.</li>
-          <li>Tab inserts indentation.</li>
-          <li>Download the note as a dated .txt file.</li>
-          <li>New note clears the saved text after a confirmation dialog.</li>
+          <li>Write freely in a plain text editor that starts blank each time.</li>
+          <li>Save (or press Ctrl+S) to name a note and keep it on the desktop.</li>
+          <li>Reopen, edit, update or delete saved notes; deleting frees a slot.</li>
+          <li>When {NOTEPAD_MAX_NOTES} notes already exist, Clippy warns that storage is full and a new note cannot be saved until one is deleted.</li>
+          <li>Line, word and character counts, plus Tab for indentation.</li>
+          <li>Download the current note as a .txt file.</li>
+          <li>New note clears the editor after a confirmation if there are unsaved changes.</li>
         </ul>
       </div>
       <p className="mt-4">

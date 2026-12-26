@@ -40,14 +40,15 @@ export const experience: ExperienceEntry[] = [
     ],
   },
   {
-    id: "ferinio",
-    organization: "Ferinio",
+    id: "fabrinow",
+    organization: "Fabrinow",
     role: "Front-End Developer",
     period: "Oct 2022 – Jan 2024",
     summary:
       "Independently built an industrial construction platform from scratch with Next.js and Tailwind CSS, covering 3D model interaction, material selection, pricing and a complete order workflow.",
     highlights: [
       "Built the industrial construction platform from scratch with Next.js and Tailwind CSS as the sole developer, including the customer and manufacturer panels.",
+      "Designed the Fabrinow panel at app.fabrinow.com; the public website is fabrinow.com.",
       "Implemented real-time interaction with 3D models, material and weight selection, intelligent construction-method recommendations, and parametric pricing.",
       "Designed the complete order workflow with stage-based production reports and real-time tracking, design orders, ticketing and chat.",
     ],

@@ -3,7 +3,9 @@ import { expect, test } from "@playwright/test";
 import { appWindow, expectNoPageScroll, gotoDesktop, openDesktopIcon } from "./helpers";
 
 test.describe("portfolio applications", () => {
-  test("Notepad saves a note in the browser and restores it after a reload", async ({ page }) => {
+  test("Notepad saves a named note to the desktop and reopens it from its icon", async ({
+    page,
+  }) => {
     await gotoDesktop(page, "/notepad");
     const notepad = appWindow(page, "Notepad");
     await expect(notepad).toBeVisible();
@@ -11,16 +13,93 @@ test.describe("portfolio applications", () => {
     const editor = notepad.getByLabel("Note text");
     const note = "Interview notes\nFollow up about the front-end role.";
     await editor.fill(note);
-    await expect(notepad.getByRole("status")).toHaveText(/^Saved \d{2}:\d{2}:\d{2}$/);
-    await notepad.getByRole("button", { name: "Save", exact: true }).click();
-    await expect(notepad.getByRole("status")).toHaveText(/^Saved \d{2}:\d{2}:\d{2}$/);
+    await expect(notepad.getByRole("status")).toHaveText("Unsaved changes");
 
+    await notepad.getByRole("button", { name: "Save", exact: true }).click();
+    const nameDialog = page.getByRole("dialog", { name: "Save note on desktop" });
+    await expect(nameDialog).toBeVisible();
+    const nameInput = nameDialog.getByLabel("Note name");
+    await expect(nameInput).toHaveValue("Note 1");
+    await nameInput.fill("Interview prep");
+    await nameDialog.getByRole("button", { name: "Save to desktop" }).click();
+    await expect(nameDialog).toHaveCount(0);
+
+    await expect(notepad.getByRole("status")).toHaveText(/^Saved \d{2}:\d{2}:\d{2}$/);
+    await expect(page).toHaveURL(/\/notepad\?note=/);
+    const noteIcon = page.locator('.desktop-icon[aria-label="Interview prep"]');
+    await expect(noteIcon).toBeVisible();
+
+    // The saved note survives a reload and keeps its desktop icon.
     await page.reload();
     const reopened = appWindow(page, "Notepad");
     await expect(reopened).toBeVisible();
     await expect(reopened.getByLabel("Note text")).toHaveValue(note);
     await expect(reopened.getByRole("status")).toHaveText(/^Saved \d{2}:\d{2}:\d{2}$/);
-    await expect(page).toHaveURL(/\/notepad$/);
+    await expect(page).toHaveURL(/\/notepad\?note=/);
+
+    // Closing the window and double-clicking the desktop icon restores the note.
+    await reopened.getByRole("button", { name: "Close Notepad" }).click();
+    await expect(reopened).toHaveCount(0);
+    await noteIcon.dblclick();
+    const fromIcon = appWindow(page, "Notepad");
+    await expect(fromIcon).toBeVisible();
+    await expect(fromIcon.getByLabel("Note text")).toHaveValue(note);
+    await expect(page).toHaveURL(/\/notepad\?note=/);
+  });
+
+  test("Notepad keeps three notes, warns with Clippy when full and deletes from the desktop", async ({
+    page,
+  }) => {
+    await gotoDesktop(page, "/notepad");
+    const notepad = appWindow(page, "Notepad");
+    await expect(notepad).toBeVisible();
+    const editor = notepad.getByLabel("Note text");
+
+    for (const name of ["Alpha", "Beta", "Gamma"]) {
+      await editor.fill(`${name} note text`);
+      await notepad.getByRole("button", { name: "Save", exact: true }).click();
+      const dialog = page.getByRole("dialog", { name: "Save note on desktop" });
+      await expect(dialog).toBeVisible();
+      await dialog.getByLabel("Note name").fill(name);
+      await dialog.getByRole("button", { name: "Save to desktop" }).click();
+      await expect(dialog).toHaveCount(0);
+      await expect(notepad.getByRole("status")).toHaveText(/^Saved \d{2}:\d{2}:\d{2}$/);
+      if (name !== "Gamma") {
+        await notepad.getByRole("button", { name: "New note", exact: true }).click();
+        await expect(editor).toHaveValue("");
+      }
+    }
+
+    await expect(notepad.getByText("3/3 saved")).toBeVisible();
+    for (const name of ["Alpha", "Beta", "Gamma"]) {
+      await expect(page.locator(`.desktop-icon[aria-label="${name}"]`)).toBeVisible();
+    }
+
+    // Starting another blank draft at capacity triggers the Clippy storage reminder.
+    await notepad.getByRole("button", { name: "New note", exact: true }).click();
+    await expect(editor).toHaveValue("");
+    await expect(page.locator(".clippy__bubble")).toContainText(
+      "Remember, you can only keep 3 notes on the desktop. Storage is full, so this new note won't be saved until you delete one.",
+    );
+
+    // Deletion is available from the desktop icon's context menu with confirmation.
+    await notepad.getByRole("button", { name: "Close Notepad" }).click();
+    await expect(notepad).toHaveCount(0);
+    const gammaIcon = page.locator('.desktop-icon[aria-label="Gamma"]');
+    await gammaIcon.click({ button: "right" });
+    await page.getByRole("menuitem", { name: "Delete note" }).click();
+    const deleteDialog = page.getByRole("dialog", { name: "Delete note" });
+    await expect(deleteDialog).toBeVisible();
+    await deleteDialog.getByRole("button", { name: "Delete note" }).click();
+    await expect(gammaIcon).toHaveCount(0);
+    await expect(page.locator('.desktop-icon[aria-label="Alpha"]')).toHaveCount(1);
+    await expect(page.locator('.desktop-icon[aria-label="Beta"]')).toHaveCount(1);
+
+    await openDesktopIcon(page, "Notepad");
+    const reopened = appWindow(page, "Notepad");
+    await expect(reopened).toBeVisible();
+    await expect(reopened.getByText("Desktop notes (2/3):")).toBeVisible();
+    await expect(reopened.getByRole("status")).toHaveText("New note — not saved yet");
   });
 
   test("About Me shows the pixel-art portrait with real alt text", async ({ page }) => {
@@ -29,7 +108,7 @@ test.describe("portfolio applications", () => {
     await expect(about).toBeVisible();
 
     const portrait = about.getByRole("img", {
-      name: "Pixel-art portrait of Mohsen Aslani wearing glasses and a grey hoodie",
+      name: "Pixel-art portrait of me wearing glasses and a grey hoodie",
     });
     await expect(portrait).toBeVisible();
     await expect(portrait).toHaveAttribute("src", "/images/about-portrait.webp");

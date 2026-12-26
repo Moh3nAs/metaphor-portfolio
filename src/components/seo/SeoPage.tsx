@@ -40,9 +40,9 @@ export function SeoPage({ children }: { children: ReactNode }) {
       {children}
       <footer className="mt-10 border-t-2 border-win-shadow pt-3 text-xs">
         <p>
-          Mohsen Aslani — Front-End Developer. Mohsen OS 98 is a Windows 98-inspired portfolio
-          desktop. <Link href="/resume">Resume</Link> · <Link href="/contact">Contact</Link> ·{" "}
-          <Link href="/help">Help</Link>
+          I&apos;m Mohsen Aslani, Front-End Developer. Mohsen OS 98 is my Windows 98-inspired
+          portfolio desktop. <Link href="/resume">Resume</Link> ·{" "}
+          <Link href="/contact">Contact</Link> · <Link href="/help">Help</Link>
         </p>
       </footer>
     </main>

@@ -173,8 +173,8 @@ export default function RecycleBinApp() {
                   NOSTALGIA SHELF ({shelfRelics.length})
                 </h2>
                 <p className="mt-1 text-xs text-win-muted">
-                  Restored relics stay here so the lesson is not forgotten. They are not part of
-                  Mohsen&apos;s current toolkit.
+                  Restored relics stay here so the lesson is not forgotten. They are not part of my
+                  current toolkit.
                 </p>
                 <ul className="mt-3 space-y-2">
                   {shelfRelics.map((relic) => (

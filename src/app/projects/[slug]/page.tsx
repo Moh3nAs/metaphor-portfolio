@@ -77,15 +77,25 @@ export default async function ProjectDetailPage({ params }: ProjectPageProps) {
         <h2>Screenshots</h2>
         <p>{project.screenshotsNote ?? "No screenshots are available for this project."}</p>
         <h2>Links</h2>
-        <p>
-          {project.demoUrl || project.sourceUrl
-            ? "Project links are listed in the Projects app."
-            : (project.linksNote ?? "No public demo or source link is available.")}
-        </p>
+        {project.links.length > 0 ? (
+          <ul>
+            {project.links.map((link) => (
+              <li key={link.href}>
+                <a href={link.href} target="_blank" rel="noopener noreferrer">
+                  {link.label}
+                </a>
+              </li>
+            ))}
+          </ul>
+        ) : (
+          <p>
+            {project.linksNote ?? "No public demo or source link is available."}
+          </p>
+        )}
       </div>
 
       <p className="mt-4">
-        <Link href="/projects">Back to all projects</Link> — <Link href="/contact">Contact Mohsen</Link>
+        <Link href="/projects">Back to all projects</Link> — <Link href="/contact">Contact me</Link>
       </p>
     </SeoPage>
   );

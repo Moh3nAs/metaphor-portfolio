@@ -46,14 +46,16 @@ describe("ContactApp", () => {
       "tel:+989127128516",
     );
     expect(screen.getByText("Tehran, Iran")).toBeInTheDocument();
-    expect(screen.getByRole("link", { name: "linkedin.com/in/mohsen-aslani-881004238" })).toHaveAttribute(
+    expect(screen.getByRole("link", { name: "LinkedIn" })).toHaveAttribute(
       "href",
       "https://www.linkedin.com/in/mohsen-aslani-881004238",
     );
-    expect(screen.getByRole("link", { name: "github.com/Moh3nAs" })).toHaveAttribute(
+    expect(screen.getByRole("link", { name: "GitHub" })).toHaveAttribute(
       "href",
       "https://github.com/Moh3nAs",
     );
+    expect(screen.queryByText("linkedin.com/in/mohsen-aslani-881004238")).toBeNull();
+    expect(screen.queryByText("github.com/Moh3nAs")).toBeNull();
     expect(screen.queryByText("Not configured yet")).toBeNull();
   });
 

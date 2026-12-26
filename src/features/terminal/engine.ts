@@ -1,4 +1,4 @@
-import { contactChannels } from "@/content/contact";
+import { contactChannels, getContactDisplayValue } from "@/content/contact";
 import type { EasterEggId } from "@/content/easter-eggs/registry";
 import { experience } from "@/content/experience";
 import { profile } from "@/content/profile";
@@ -61,7 +61,7 @@ const HELP_SECTIONS: Array<{ title: string; commands: Array<[string, string]> }>
   {
     title: "Portfolio",
     commands: [
-      ["about", "Who is Mohsen Aslani?"],
+      ["about", "Who I am"],
       ["experience", "Work history and engineering background"],
       ["projects", "Featured projects and case-study slugs"],
       ["skills", "Technologies grouped by category"],
@@ -177,10 +177,12 @@ function projectsCommand(): TerminalResult {
     lines.push(line(`${project.slug}`, "warning"));
     lines.push(line(`  ${project.name} — ${project.tagline}`));
     lines.push(line(`  Role: ${project.role}`, "muted"));
+    for (const link of project.links) {
+      lines.push(line(`  ${link.label}: ${link.href}`, "muted"));
+    }
     lines.push(blank());
   }
-  lines.push(line("Open one with: open projects <slug>", "muted"));
-  lines.push(line("Both products are unreleased, so screenshots and public links are not shown.", "muted"));
+  lines.push(line("Run 'open projects <slug>' for the full case study.", "muted"));
   return { lines };
 }
 
@@ -203,7 +205,6 @@ function resumeCommand(): TerminalResult {
       line(profile.shortBio),
       blank(),
       line(`PDF: ${resumeAsset.href}`, "warning"),
-      line("Printing the Resume app prints a clean, print-optimised copy.", "muted"),
       line("Run 'open resume' to view, download or print it.", "muted"),
     ],
   };
@@ -212,9 +213,10 @@ function resumeCommand(): TerminalResult {
 function contactCommand(): TerminalResult {
   const lines: TerminalLine[] = [line("CONTACT", "accent"), blank()];
   for (const channel of contactChannels) {
-    lines.push(line(`${channel.label}: ${channel.value}`));
+    lines.push(line(`${channel.label}: ${getContactDisplayValue(channel)}`));
   }
   lines.push(blank());
+  lines.push(line("LinkedIn and GitHub open from the Contact app.", "muted"));
   lines.push(line("Message form: POST /api/contact (validated, rate-limited)."));
   lines.push(line("Delivery requires RESEND_API_KEY, CONTACT_TO_EMAIL and CONTACT_FROM_EMAIL on the server.", "muted"));
   lines.push(line("Run 'open contact' to use the form.", "muted"));
@@ -376,7 +378,7 @@ function sudoCommand(args: string[], context: TerminalContext): TerminalResult {
     return {
       lines: [
         line("[sudo] password for visitor: ********", "muted"),
-        line("Permission granted. Recruiting Mohsen Aslani…", "accent"),
+        line("Permission granted. Recruiting me, Mohsen Aslani…", "accent"),
         blank(),
         line("  ██████╗ ██╗  ██╗██╗██████╗ ███████╗██████╗ "),
         line("  ██╔══██╗██║  ██║██║██████╔╝██╔════╝██╔══██╗"),
@@ -388,7 +390,7 @@ function sudoCommand(args: string[], context: TerminalContext): TerminalResult {
         line("Front-End Developer · Next.js · React · TypeScript", "warning"),
         isNew
           ? line("Secret unlocked: Hired on the Spot.", "success")
-          : line("You already hired Mohsen once. He is still available for a chat.", "muted"),
+          : line("You already hired me once. I'm still available for a chat.", "muted"),
         line("Next step: open contact (or the Resume app for the full profile).", "muted"),
       ],
     };

@@ -109,8 +109,8 @@ export default function HelpApp() {
         <p className="app-header__eyebrow">Help</p>
         <h1 className="app-header__title">Mohsen OS 98 help center</h1>
         <p className="app-header__description">
-          Everything you need to navigate the desktop, find Mohsen&apos;s professional work and play
-          the built-in games.
+          Everything you need to navigate the desktop, find my professional work and play the
+          built-in games.
         </p>
       </header>
 
@@ -230,7 +230,9 @@ export default function HelpApp() {
                 <CircleHelp size={14} className="mt-0.5 shrink-0" aria-hidden="true" />
                 <span>
                   System shortcuts are ignored while you type in a text field, so keys such as
-                  Ctrl+Shift+R keep working normally inside forms and Notepad.
+                  Ctrl+Shift+Backspace keep working normally inside forms and Notepad. Only
+                  browser- and operating-system-safe combinations are bound here; Windows keeps
+                  Ctrl+Esc, Alt+Tab and Alt+F4 for itself, so those never reach a web page.
                 </span>
               </p>
             </HelpCard>
@@ -279,6 +281,16 @@ export default function HelpApp() {
                 <li className="flex gap-2">
                   <MousePointerClick size={15} className="mt-0.5 shrink-0" aria-hidden="true" />
                   <span>
+                    <strong>Notepad:</strong> write a note and press{" "}
+                    <kbd className="retro-kbd">Ctrl</kbd>+<kbd className="retro-kbd">S</kbd> (or
+                    Save) to name it and place it on the desktop. Up to 3 saved notes are kept;
+                    reopen them from their desktop icon or the Notepad strip, and delete them from
+                    either place.
+                  </span>
+                </li>
+                <li className="flex gap-2">
+                  <MousePointerClick size={15} className="mt-0.5 shrink-0" aria-hidden="true" />
+                  <span>
                     <strong>Terminal</strong> is safe and simulated. Type{" "}
                     <code className="font-mono">help</code> there to discover commands such as{" "}
                     <code className="font-mono">open projects</code> and{" "}
@@ -313,11 +325,9 @@ export default function HelpApp() {
             >
               <ul className="list-disc space-y-1.5 ps-5">
                 <li>
-                  <strong>Keyboard-only windows:</strong> focus a window&apos;s title bar and use{" "}
-                  <kbd className="retro-kbd">Alt</kbd>+arrow keys to move it,{" "}
-                  <kbd className="retro-kbd">Alt</kbd>+<kbd className="retro-kbd">Shift</kbd>+arrow
-                  keys to resize, and <kbd className="retro-kbd">Alt</kbd>+
-                  <kbd className="retro-kbd">Enter</kbd> to maximize or restore.
+                  <strong>Keyboard-only windows:</strong> focus a window&apos;s title bar and use the
+                  arrow keys to move it, <kbd className="retro-kbd">Shift</kbd>+arrow keys to
+                  resize, and <kbd className="retro-kbd">Enter</kbd> to maximize or restore.
                 </li>
                 <li>
                   <strong>Focus management:</strong> opening a window or dialog moves focus into it;
@@ -356,8 +366,8 @@ export default function HelpApp() {
               }}
             >
               <p>
-                Professional details come from Mohsen&apos;s resume. The resume PDF, print view and
-                Resume app all use the same content files.
+                Professional details come from my resume. The resume PDF, print view and Resume app
+                all use the same content files.
               </p>
               <ul className="list-disc space-y-1.5 ps-5">
                 <li>
@@ -365,8 +375,10 @@ export default function HelpApp() {
                   as the Resume app and the print view.
                 </li>
                 <li>
-                  <strong>Project case studies:</strong> both featured products have not been
-                  publicly released, so screenshots and public demo or source links are not shown.
+                  <strong>Project case studies:</strong> Fabrinow&apos;s public website and the
+                  panel I designed are linked from its case study. The organizational automation
+                  platform has not been publicly released, so it has no screenshots or public demo
+                  or source links.
                 </li>
                 <li>
                   <strong>Contact:</strong> email, phone, location, LinkedIn and GitHub are listed
@@ -396,7 +408,7 @@ export default function HelpApp() {
                 <div>
                   <dt className="font-bold">My notes, settings or drawing disappeared.</dt>
                   <dd className="text-xs leading-relaxed text-win-muted">
-                    Preferences, the Notepad note, Paint artwork, game scores and unlocked secrets
+                    Preferences, saved Notepad notes, Paint artwork, game scores and unlocked secrets
                     are stored in this browser&apos;s local storage. Private browsing, clearing site
                     data or switching browsers starts fresh. If storage is blocked, Notepad and
                     games warn you instead of pretending to save.
@@ -414,7 +426,7 @@ export default function HelpApp() {
                   <dt className="font-bold">A window opened behind the current one.</dt>
                   <dd className="text-xs leading-relaxed text-win-muted">
                     Apps opened from Terminal or links open in their own window. Use the taskbar
-                    or Alt+Tab to switch. Opening an app that is already running focuses its
+                    or F6 to switch. Opening an app that is already running focuses its
                     existing window instead of creating a duplicate.
                   </dd>
                 </div>
@@ -436,7 +448,7 @@ export default function HelpApp() {
               </dl>
               <p className="flex items-center gap-2 pt-1 text-xs text-win-muted">
                 <PixelIcon name="help" size={20} />
-                Still stuck? The Contact app is the best place to reach Mohsen.
+                Still stuck? The Contact app is the best place to reach me.
               </p>
             </HelpCard>
           </div>

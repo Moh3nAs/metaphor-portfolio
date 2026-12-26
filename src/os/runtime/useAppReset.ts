@@ -11,7 +11,7 @@ interface AppResetDetail {
 
 /**
  * Apps that support "reset" subscribe here. The desktop window chrome emits
- * the event when the central Ctrl+Shift+R shortcut is used; apps without a
+ * the event when the central Ctrl+Shift+Backspace shortcut is used; apps without a
  * listener simply keep their state, which is the documented behaviour.
  */
 export function useAppReset(appId: AppId, handler: () => void): void {

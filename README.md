@@ -22,7 +22,7 @@
 
 ## Overview
 
-Mohsen OS 98 is a fully interactive, Windows 98-inspired desktop portfolio. It boots, opens windows, runs games, saves your notes and desktop preferences, and keeps real URLs in sync with everything you do.
+Mohsen OS 98 is a fully interactive, Windows 98-inspired desktop portfolio. It boots, opens windows, runs games, saves named notes as desktop icons and stores desktop preferences, and keeps real URLs in sync with everything you do.
 
 The same routes also render crawlable, server-rendered portfolio pages underneath the OS for search engines, no-JavaScript visitors and printing.
 
@@ -36,7 +36,7 @@ The same routes also render crawlable, server-rendered portfolio pages underneat
 - **Touch controls** — coarse-pointer devices get finger-sized buttons, inputs and mobile header controls. Snake can be steered by swiping directly on the board, and Minesweeper switches to larger cells with Flag mode for touch.
 - **SEO and no-JavaScript fallback** — server-rendered portfolio pages, unique metadata, JSON-LD, sitemap, robots, 404 handling and a print-ready resume.
 - **Accessibility** — keyboard navigation, focus management, semantic roles, visible focus rings, reduced-motion support, high-contrast mode and larger text.
-- **Resume-backed content** — profile, experience, education, skills and contact details come from Mohsen's resume. Unreleased products clearly explain why screenshots and public links are unavailable instead of inventing them.
+- **Resume-backed content** — profile, experience, education, skills and contact details come from Mohsen's resume. Projects with public links show them (Fabrinow's website and the panel I designed); unreleased products clearly explain why screenshots and public links are unavailable instead of inventing them.
 
 **Jump to:** [Tech stack](#tech-stack) · [Quick start](#quick-start) · [Environment variables](#environment-variables) · [Routes and applications](#routes-and-applications) · [Architecture](#architecture) · [Extending the OS](#extending-the-os) · [Testing](#testing) · [Deployment](#deployment)
 
@@ -126,7 +126,7 @@ Every application has a real, direct-loadable URL. Visiting it on desktop opens 
 | `/contact` | Contact | Programs | Direct contact channels + validated form |
 | `/my-computer` | My Computer | Programs | Filesystem-style launcher for portfolio apps |
 | `/control-panel` | Control Panel | Settings | Wallpaper, theme, motion, text size, contrast, sound, Clippy, window limit |
-| `/notepad` | Notepad | Accessories | Auto-saving local note, `.txt` download |
+| `/notepad` | Notepad | Accessories | Named notes saved as desktop icons (up to 3), `.txt` download |
 | `/terminal` | Terminal | Accessories | Safe simulated shell with content-backed commands |
 | `/paint` | Paint | Accessories | Pixel-art editor with PNG export |
 | `/help` | Help | Main menu (also F1) | Shortcuts and tips generated from the shortcut registry |
@@ -185,7 +185,7 @@ public/                Generated icons, wallpapers, OG image and resume PDF
 - **Bounds** are clamped inside the visible desktop area, and windows remember their previous bounds across maximize/restore.
 - **Focus and z-order** are centrally managed; closing an active window focuses the next one and restores keyboard focus. The taskbar mirrors the stack, active state and minimized state.
 - **Per-window history** gives every window Back / Forward / Refresh controls synchronized with browser history.
-- **Keyboard window control** — focus the title bar to move/resize with `Alt(+Shift)+Arrows`, maximize with `Alt+Enter`, or `Tab` to the window controls.
+- **Keyboard window control** — focus the title bar to move with arrows, resize with `Shift+Arrows`, maximize with `Enter`, or `Tab` to the window controls. Global shortcuts avoid OS-reserved combinations such as `Ctrl+Esc`, `Alt+Tab` and `Alt+F4`.
 - **No document scrolling while the OS is active.** `html[data-os-active]` locks document overflow; application panes (`.app-scroll`, file explorers, terminal screens, Start menu, mobile views) scroll internally with retro scrollbars. With JavaScript disabled, the `#seo-fallback` pages scroll normally.
 - **Start menu submenus** open to the right with their first row level with the hovered or focused parent item (Programs, Games, Accessories, Settings). They slide up only if they would cross the taskbar and scroll internally on unusually short viewports; submenu rows stay compact and single-line so the longest list fits beside its parent.
 - **Mobile shell** (under 768px): a dismissible "Best experienced on desktop" tip sits above the app view until dismissed (persisted in `localStorage`), the dock and Clippy live in a reserved bottom band so they never cover app controls or scrollbars, and the full-screen app area scrolls independently of the page.
@@ -254,8 +254,9 @@ All professional information lives in `src/content/`:
 
 - Contact channels (email, phone, Tehran location, LinkedIn and GitHub) are published in `src/content/contact.ts` and shown in the Contact app, contact page and resume.
 - Profile location, personal interests, experience, education and languages are populated from the supplied resume and details.
-- Both featured project case studies are published from resume facts. The products have not been publicly released, so they show no screenshots and no public demo or source links; the UI explains this instead of inventing media.
+- Both featured project case studies are published from resume facts. Fabrinow links to its public website (`https://fabrinow.com/`) and the panel I designed (`https://app.fabrinow.com/`). The organizational automation platform has not been publicly released, so it shows no screenshots, public demo or source links; the UI explains this instead of inventing media.
 - Email delivery requires the three Resend environment variables. Until they are set, the contact form validates normally and honestly reports that delivery is not configured instead of claiming a message was sent.
+- Notepad keeps up to **3 named notes** in `localStorage` (`mohsen-os:notepad:v2`, max 100,000 characters each) and shows each saved note as a desktop icon. Opening Notepad starts a blank draft; Save (`Ctrl+S`) asks for a unique name and saves it to the desktop. If three notes already exist, Clippy warns that storage is full and a new note cannot be saved until one is deleted. Notes can be deleted from Notepad or from the desktop icon context menu.
 
 The resume PDF is generated from `/resume`; regenerate it with `npm run assets:documents` (against a running production server) after editing resume content. The production domain still needs to be set through `NEXT_PUBLIC_SITE_URL` before deployment.
 
@@ -279,7 +280,7 @@ The resume PDF is generated from `/resume`; regenerate it with `npm run assets:d
 npm test
 ```
 
-Vitest (jsdom) covers window-manager state transitions, navigation history, application registry, persistence, settings/desktop/clippy stores, contact schema, rate limiter and API route, terminal engine, Minesweeper/Snake/Paint engines, Notepad storage, best times, recycle-bin relics, search, shortcuts registry, SEO helpers, metadata, easter-egg unlock logic and hooks, the mobile desktop-tip preference, plus component tests for StartMenu, SearchDialog, ContactApp and routing/sitemap endpoints.
+Vitest (jsdom) covers window-manager state transitions, navigation history, application registry, persistence, settings/desktop/clippy stores, contact schema, rate limiter and API route, terminal engine, Minesweeper/Snake/Paint engines, Notepad storage and editor behavior (named notes, 3-note limit, Clippy warning, delete), best times, recycle-bin relics, search, shortcuts registry, SEO helpers, metadata, easter-egg unlock logic and hooks, the mobile desktop-tip preference, plus component tests for StartMenu, SearchDialog, ContactApp and routing/sitemap endpoints.
 
 ### End-to-end tests
 
@@ -293,7 +294,7 @@ npm run test:e2e
 - Looks for an installed Chrome/Edge (`CHROME_PATH` or standard install paths) and falls back to Playwright's bundled Chromium. This avoids Playwright's browser download, which is blocked in some environments.
 - Starts a fresh production server on port **3101** with `RESEND_API_KEY`, `CONTACT_TO_EMAIL` and `CONTACT_FROM_EMAIL` blanked for the test process, so the suite never sends real email even when `.env.local` is configured. Stop anything already listening on port 3101 before running. Set `E2E_BASE_URL` to test another running deployment (the unconfigured-delivery assertion is skipped because an external server may be configured).
 - Runs one worker with a fresh browser context per test, so `localStorage` starts clean.
-- Specs cover boot/desktop, no-document-scroll, desktop icons/URL sync, focus/minimize/restore/close, drag, resize, maximize, internal window scrolling, window limit dialog, Start menu submenu alignment and keyboard navigation, direct app URLs, per-window and browser history, 404/unknown-route dialog, Notepad persistence, Terminal, Konami + Secret, Minesweeper pixel sprites, Paint PNG export, contact form/API outcomes, SSR/no-JS fallback, SEO endpoints/metadata/headers and the mobile shell (launcher, internal scrolling, reserved Clippy/dock band and the desktop tip).
+- Specs cover boot/desktop, no-document-scroll, desktop icons/URL sync, focus/minimize/restore/close, drag, resize, maximize, internal window scrolling, window limit dialog, Start menu submenu alignment and keyboard navigation, direct app URLs, per-window and browser history, 404/unknown-route dialog, Notepad named desktop notes (save, reopen, 3-note limit with Clippy, delete), Terminal, Konami + Secret, Minesweeper pixel sprites, Paint PNG export, contact form/API outcomes, SSR/no-JS fallback, SEO endpoints/metadata/headers and the mobile shell (launcher, internal scrolling, reserved Clippy/dock band and the desktop tip).
 
 ### Notes
 

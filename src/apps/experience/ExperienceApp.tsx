@@ -27,7 +27,7 @@ export default function ExperienceApp() {
         <p className="app-header__eyebrow">Experience</p>
         <h1 className="app-header__title">Career records</h1>
         <p className="app-header__description">
-          Professional experience from Mohsen&apos;s resume, organised as folders.
+          Professional experience from my resume, organised as folders.
         </p>
       </header>
 

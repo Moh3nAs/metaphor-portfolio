@@ -1,8 +1,10 @@
 "use client";
 
-import { FolderOpen, Pencil, Undo2 } from "lucide-react";
+import { FolderOpen, Pencil, Trash2, Undo2 } from "lucide-react";
 import { useCallback, useEffect, useMemo, useRef, useState, type KeyboardEvent, type PointerEvent as ReactPointerEvent } from "react";
+import { RetroDialog } from "@/components/dialogs/RetroDialog";
 import { ContextMenu, type ContextMenuItem } from "@/components/menus/ContextMenu";
+import { RetroButton } from "@/components/ui/RetroControls";
 import { PixelIcon } from "@/components/ui/PixelIcon";
 import {
   clampIconPosition,
@@ -15,6 +17,12 @@ import { useElementSize } from "@/hooks/useElementSize";
 import { cx } from "@/lib/cx";
 import { useDesktopLauncher } from "@/os/desktop/DesktopLauncherContext";
 import { useDesktopStore } from "@/stores/desktopStore";
+import { getNotepadIconId, useNotepadStore } from "@/stores/notepadStore";
+import { notify } from "@/stores/notificationStore";
+
+interface DesktopIconItem extends DesktopIconDefinition {
+  noteId: string | null;
+}
 
 interface IconPointerSession {
   id: string;
@@ -40,6 +48,7 @@ export function DesktopIcons({ selectedId, onSelectedChange }: DesktopIconsProps
   const unlockedEggs = useDesktopStore((state) => state.unlockedEggs);
   const refreshNonce = useDesktopStore((state) => state.refreshNonce);
   const renameIcon = useDesktopStore((state) => state.renameIcon);
+  const notes = useNotepadStore((state) => state.notes);
   const launcher = useDesktopLauncher();
   const [layerRef, layerSize] = useElementSize<HTMLDivElement>();
 
@@ -48,13 +57,32 @@ export function DesktopIcons({ selectedId, onSelectedChange }: DesktopIconsProps
   const [renameDraft, setRenameDraft] = useState("");
   const [dragPreview, setDragPreview] = useState<{ id: string; position: IconPoint } | null>(null);
   const [refreshing, setRefreshing] = useState(false);
+  const [notePendingDelete, setNotePendingDelete] = useState<{ id: string; name: string } | null>(
+    null,
+  );
 
   const pointerSessionRef = useRef<IconPointerSession | null>(null);
   const suppressClickRef = useRef(false);
   const iconRefs = useRef(new Map<string, HTMLButtonElement>());
   const focusAfterRenameRef = useRef<string | null>(null);
 
-  const visibleIcons = useMemo(() => getVisibleDesktopIcons(unlockedEggs), [unlockedEggs]);
+  const visibleIcons = useMemo<DesktopIconItem[]>(
+    () => [
+      ...getVisibleDesktopIcons(unlockedEggs).map((icon) => ({ ...icon, noteId: null })),
+      ...notes.map<DesktopIconItem>((note) => ({
+        id: getNotepadIconId(note.id),
+        appId: "notepad",
+        route: `/notepad?note=${encodeURIComponent(note.id)}`,
+        label: note.name,
+        icon: "notepad",
+        system: false,
+        renamable: false,
+        requiresEgg: null,
+        noteId: note.id,
+      })),
+    ],
+    [notes, unlockedEggs],
+  );
   const viewport = layerSize.width > 0 && layerSize.height > 0 ? layerSize : { width: 1024, height: 680 };
 
   // Brief visual pulse when the desktop is refreshed from the context menu.
@@ -295,7 +323,22 @@ export function DesktopIcons({ selectedId, onSelectedChange }: DesktopIconsProps
     [onSelectedChange, openIcon, openIconMenuAt, startRename, visibleIcons],
   );
 
+  const confirmDeleteNote = useCallback(() => {
+    if (!notePendingDelete) return;
+    const result = useNotepadStore.getState().deleteNote(notePendingDelete.id);
+    if (!result.ok) {
+      notify({ title: "Could not delete note", message: result.error, tone: "error" });
+      setNotePendingDelete(null);
+      return;
+    }
+    const iconId = getNotepadIconId(notePendingDelete.id);
+    useDesktopStore.getState().resetIconPosition(iconId);
+    if (selectedId === iconId) onSelectedChange(null);
+    setNotePendingDelete(null);
+  }, [notePendingDelete, onSelectedChange, selectedId]);
+
   const contextIcon = menu ? visibleIcons.find((icon) => icon.id === menu.iconId) : undefined;
+  const contextNoteId = contextIcon?.noteId ?? null;
   const contextItems: ContextMenuItem[] = contextIcon
     ? [
         {
@@ -311,6 +354,21 @@ export function DesktopIcons({ selectedId, onSelectedChange }: DesktopIconsProps
           disabled: !contextIcon.renamable,
           onSelect: () => startRename(contextIcon),
         },
+        ...(contextNoteId
+          ? [
+              {
+                id: "delete-note",
+                label: "Delete note",
+                icon: Trash2,
+                separatorBefore: true,
+                onSelect: () =>
+                  setNotePendingDelete({
+                    id: contextNoteId,
+                    name: getIconLabel(contextIcon),
+                  }),
+              },
+            ]
+          : []),
         ...(positions[contextIcon.id]
           ? [
               {
@@ -413,6 +471,27 @@ export function DesktopIcons({ selectedId, onSelectedChange }: DesktopIconsProps
           onClose={() => setMenu(null)}
         />
       ) : null}
+
+      <RetroDialog
+        open={notePendingDelete !== null}
+        title="Delete note"
+        onClose={() => setNotePendingDelete(null)}
+        width={380}
+        footer={
+          <>
+            <RetroButton onClick={() => setNotePendingDelete(null)} data-autofocus>
+              Cancel
+            </RetroButton>
+            <RetroButton tone="danger" onClick={confirmDeleteNote}>
+              Delete note
+            </RetroButton>
+          </>
+        }
+      >
+        <p className="text-sm leading-relaxed">
+          Delete “{notePendingDelete?.name}” from the desktop? This cannot be undone.
+        </p>
+      </RetroDialog>
     </div>
   );
 }

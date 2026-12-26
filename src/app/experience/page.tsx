@@ -7,7 +7,7 @@ import { buildPageMetadata } from "@/lib/seo";
 export const metadata: Metadata = buildPageMetadata({
   title: "Experience",
   description:
-    "Professional experience of Mohsen Aslani: rebuilding a large organizational automation platform at Faragostar, independently developing an industrial construction platform at Ferinio, and a Civil Engineering background.",
+    "My professional experience: rebuilding a large organizational automation platform at Faragostar, independently developing an industrial construction platform at Fabrinow, and a Civil Engineering background.",
   path: "/experience",
   type: "article",
 });

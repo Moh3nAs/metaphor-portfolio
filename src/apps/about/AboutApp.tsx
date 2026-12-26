@@ -38,7 +38,7 @@ export default function AboutApp() {
                 className="pixelated h-auto w-full"
               />
               <figcaption className="mt-2 text-center text-[11px] leading-snug text-win-muted">
-                Pixel-art portrait of Mohsen Aslani.
+                Pixel-art portrait of me.
               </figcaption>
             </figure>
 

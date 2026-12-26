@@ -1,10 +1,14 @@
-﻿"use client";
+"use client";
 
 import { AlertTriangle, CheckCircle2, Copy, Send } from "lucide-react";
 import { useRef, useState, type ChangeEvent, type FormEvent } from "react";
 import { PixelIcon } from "@/components/ui/PixelIcon";
 import { RetroButton, RetroInput, RetroTextarea } from "@/components/ui/RetroControls";
-import { contactChannels, contactFormConfig } from "@/content/contact";
+import {
+  contactChannels,
+  contactFormConfig,
+  getContactDisplayValue,
+} from "@/content/contact";
 import {
   collectContactFieldErrors,
   contactFormSchema,
@@ -32,14 +36,14 @@ const FIELD_META: Record<
 > = {
   name: { label: "Your name", type: "text", autoComplete: "name", placeholder: "e.g. Alex Recruiter" },
   email: { label: "Email address", type: "email", autoComplete: "email", placeholder: "you@company.com" },
-  subject: { label: "Subject", type: "text", autoComplete: "off", placeholder: "Role opportunity, project, questionâ€¦" },
-  message: { label: "Message", type: "text", autoComplete: "off", placeholder: "Tell Mohsen a little about the role, project or questionâ€¦" },
+  subject: { label: "Subject", type: "text", autoComplete: "off", placeholder: "Role opportunity, project, question…" },
+  message: { label: "Message", type: "text", autoComplete: "off", placeholder: "Tell me a little about the role, project or question…" },
 };
 
 /**
  * Contact: configured channels (never fake links) plus a message form that
  * validates in the browser, posts to /api/contact and reports the real server
- * outcome â€” including when email delivery has not been configured yet.
+ * outcome — including when email delivery has not been configured yet.
  */
 export default function ContactApp() {
   const [values, setValues] = useState<ContactFormValues>(EMPTY_CONTACT_FORM);
@@ -103,7 +107,7 @@ export default function ContactApp() {
       setSubmission({
         kind: "error",
         message:
-          "Could not reach the server. Check your internet connection and try again â€” your message was not sent.",
+          "Could not reach the server. Check your internet connection and try again — your message was not sent.",
       });
       return;
     }
@@ -203,8 +207,8 @@ export default function ContactApp() {
           <p className="app-header__eyebrow">Contact</p>
           <h1 className="app-header__title">Let&apos;s talk</h1>
           <p className="app-header__description">
-            Reach Mohsen for front-end roles, collaborations or questions about the projects in this
-            portfolio.
+            I&apos;m open to front-end roles, collaborations and questions about the projects in
+            this portfolio.
           </p>
         </header>
 
@@ -225,7 +229,7 @@ export default function ContactApp() {
                         target={channel.external ? "_blank" : undefined}
                         rel={channel.external ? "noopener noreferrer" : undefined}
                       >
-                        {channel.value}
+                        {getContactDisplayValue(channel)}
                       </a>
                     ) : (
                       <p className="break-all text-sm">{channel.value}</p>
@@ -427,11 +431,11 @@ export default function ContactApp() {
                 <div className="flex flex-wrap items-center gap-3 pt-1">
                   <RetroButton type="submit" disabled={isSubmitting}>
                     <Send size={14} aria-hidden="true" />
-                    {isSubmitting ? "Sendingâ€¦" : "Send message"}
+                    {isSubmitting ? "Sending…" : "Send message"}
                   </RetroButton>
                   {isSubmitting ? (
                     <span className="text-xs text-win-muted" role="status">
-                      Contacting the serverâ€¦
+                      Contacting the server…
                     </span>
                   ) : null}
                 </div>

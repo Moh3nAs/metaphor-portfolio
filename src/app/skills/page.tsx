@@ -8,7 +8,7 @@ import { buildPageMetadata } from "@/lib/seo";
 export const metadata: Metadata = buildPageMetadata({
   title: "Skills",
   description:
-    "Mohsen Aslani's technical skills: Next.js, React, TypeScript, Tailwind CSS, MUI, React Hook Form, Zod, REST APIs, OAuth 2.0, internationalization, Git, Jira and Agile/Scrum.",
+    "My technical skills: Next.js, React, TypeScript, Tailwind CSS, MUI, React Hook Form, Zod, REST APIs, OAuth 2.0, internationalization, Git, Jira and Agile/Scrum.",
   path: "/skills",
 });
 

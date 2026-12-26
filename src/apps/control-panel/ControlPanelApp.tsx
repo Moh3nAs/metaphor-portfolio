@@ -632,7 +632,7 @@ export default function ControlPanelApp() {
                       The codebase stores text in content modules and sets direction per
                       component, so a Persian translation can be added later. A full Persian
                       translation and RTL layout have <strong>not</strong> been implemented yet, so
-                      no language switch is shown here. Mohsen&apos;s Persian name (
+                      no language switch is shown here. My Persian name (
                       <span lang="fa" dir="rtl" className="font-persian">
                         محسن اصلانی
                       </span>
@@ -661,8 +661,8 @@ export default function ControlPanelApp() {
                 <dd>{unlockedEggs} of 4 easter eggs</dd>
                 <dt className="font-bold">Saved in this browser</dt>
                 <dd>
-                  Preferences, desktop icon layout, Clippy state, Notepad note and game best
-                  scores. No account, analytics or personal data is collected.
+                  Preferences, desktop icon layout, Clippy state, saved Notepad notes (up to 3) and
+                  game best scores. No account, analytics or personal data is collected.
                 </dd>
               </dl>
               <div className="mt-3 flex flex-wrap items-center gap-2 border-t border-win-shadow pt-3">

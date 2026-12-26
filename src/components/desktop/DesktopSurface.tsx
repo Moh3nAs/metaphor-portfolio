@@ -9,6 +9,7 @@ import { useElementSize } from "@/hooks/useElementSize";
 import { useDesktopLauncher } from "@/os/desktop/DesktopLauncherContext";
 import { useWindowStore } from "@/os/window-manager/windowStore";
 import { useDesktopStore } from "@/stores/desktopStore";
+import { getNotepadIconId, useNotepadStore } from "@/stores/notepadStore";
 
 /**
  * The desktop working area (everything above the taskbar): wallpaper hit area,
@@ -22,6 +23,7 @@ export function DesktopSurface() {
   const unlockedEggs = useDesktopStore((state) => state.unlockedEggs);
   const arrangeIcons = useDesktopStore((state) => state.arrangeIcons);
   const refreshDesktop = useDesktopStore((state) => state.refreshDesktop);
+  const notes = useNotepadStore((state) => state.notes);
 
   const viewport = useMemo(
     () => ({
@@ -69,7 +71,10 @@ export function DesktopSurface() {
       label: "Arrange Icons",
       icon: LayoutGrid,
       onSelect: () => {
-        const visibleIds = getVisibleDesktopIcons(unlockedEggs).map((icon) => icon.id);
+        const visibleIds = [
+          ...getVisibleDesktopIcons(unlockedEggs).map((icon) => icon.id),
+          ...notes.map((note) => getNotepadIconId(note.id)),
+        ];
         arrangeIcons(viewport, visibleIds);
         setSelectedIconId(null);
       },

@@ -24,8 +24,8 @@ export default function MyComputerPage() {
     <SeoPage>
       <h1>My Computer</h1>
       <p className="max-w-[72ch]">
-        In Mohsen OS 98, My Computer browses Mohsen&apos;s professional world as a filesystem. The
-        folders inside it open the same portfolio applications as the desktop:
+        In Mohsen OS 98, My Computer browses my professional world as a filesystem. The folders
+        inside it open the same portfolio applications as the desktop:
       </p>
       <div className="seo-card">
         <ul>

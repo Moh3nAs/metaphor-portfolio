@@ -53,42 +53,45 @@ export function useGlobalShortcuts(actions: GlobalShortcutActions): void {
       }
       if (editable) return;
 
-      // Ctrl+Escape toggles the Start menu.
-      if (event.ctrlKey && !event.altKey && !event.shiftKey && key === "Escape") {
-        event.preventDefault();
-        current.toggleStartMenu();
-        current.onHandled?.("start-menu");
-        return;
-      }
-
-      if (event.altKey && !event.ctrlKey && !event.metaKey) {
-        if (key === "Tab") {
-          event.preventDefault();
-          current.cycleWindows(event.shiftKey);
-          current.onHandled?.("next-window");
-          return;
-        }
-        if (key === "F4" && !event.shiftKey) {
-          event.preventDefault();
-          current.closeActiveWindow();
-          current.onHandled?.("close-window");
-          return;
-        }
-      }
-
+      // Browser- and OS-safe window combinations. Ctrl+Esc, Alt+Tab and Alt+F4
+      // are reserved by Windows/Chrome and never reach a web page reliably.
       if (event.ctrlKey && event.shiftKey && !event.altKey) {
+        if (lower === "s") {
+          event.preventDefault();
+          current.toggleStartMenu();
+          current.onHandled?.("start-menu");
+          return;
+        }
         if (lower === "f") {
           event.preventDefault();
           current.openSearch();
           current.onHandled?.("search");
           return;
         }
-        if (lower === "r") {
+        if (lower === "x") {
+          event.preventDefault();
+          current.closeActiveWindow();
+          current.onHandled?.("close-window");
+          return;
+        }
+        if (key === "Backspace") {
           event.preventDefault();
           current.resetActiveWindow();
           current.onHandled?.("reset-app");
           return;
         }
+      }
+
+      if (
+        key === "F6" &&
+        !event.ctrlKey &&
+        !event.altKey &&
+        !event.metaKey
+      ) {
+        event.preventDefault();
+        current.cycleWindows(event.shiftKey);
+        current.onHandled?.(event.shiftKey ? "previous-window" : "next-window");
+        return;
       }
 
       if (event.ctrlKey && event.altKey && !event.shiftKey) {

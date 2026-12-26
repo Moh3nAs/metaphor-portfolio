@@ -7,8 +7,8 @@ export default function NotFound() {
       <SeoNav />
       <h1>404 — Page not found</h1>
       <p className="max-w-[72ch]">
-        This address does not match any page in Mohsen Aslani&apos;s portfolio. The page may have
-        moved, or the link may be mistyped.
+        This address does not match any page in my portfolio. The page may have moved, or the link
+        may be mistyped.
       </p>
       <div className="seo-card">
         <p>

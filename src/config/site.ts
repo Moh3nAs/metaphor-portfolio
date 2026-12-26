@@ -26,7 +26,7 @@ export const siteConfig = {
   language: "en",
   title: "Mohsen Aslani — Front-End Developer | Mohsen OS 98",
   description:
-    "The portfolio of Mohsen Aslani, Front-End Developer (Next.js, React, TypeScript), presented as a Windows 98-inspired personal operating system. Explore experience, projects, skills, resume, Paint, Minesweeper and more.",
+    "I am a Front-End Developer working with Next.js, React and TypeScript. Explore my experience, projects, skills, resume, Paint, Minesweeper and more inside my Windows 98-inspired portfolio OS.",
   ogImage: "/images/og-cover.png",
   ogImageWidth: 1200,
   ogImageHeight: 630,

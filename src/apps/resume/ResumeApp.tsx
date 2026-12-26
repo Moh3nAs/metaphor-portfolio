@@ -1,9 +1,8 @@
 "use client";
 
 import { Download, GraduationCap, Languages, Printer } from "lucide-react";
-import { PixelIcon } from "@/components/ui/PixelIcon";
 import { RetroButton } from "@/components/ui/RetroControls";
-import { contactChannels } from "@/content/contact";
+import { contactChannels, getContactDisplayValue } from "@/content/contact";
 import { resumeAsset, resumeData } from "@/content/resume";
 
 /**
@@ -37,9 +36,6 @@ export default function ResumeApp() {
             <Printer size={14} aria-hidden="true" />
             Print resume
           </RetroButton>
-          <span className="text-xs text-win-muted">
-            Printing uses a clean, print-optimised copy of this page.
-          </span>
         </div>
 
         <div className="app-section grid gap-4 md:grid-cols-[minmax(0,1fr)_240px]">
@@ -125,7 +121,7 @@ export default function ResumeApp() {
                         target={channel.external ? "_blank" : undefined}
                         rel={channel.external ? "noopener noreferrer" : undefined}
                       >
-                        {channel.value}
+                        {getContactDisplayValue(channel)}
                       </a>
                     ) : (
                       <span className="break-all">{channel.value}</span>
@@ -168,11 +164,6 @@ export default function ResumeApp() {
                 ))}
               </ul>
             </section>
-
-            <div className="app-card flex items-center gap-2 text-xs text-win-muted">
-              <PixelIcon name="resume" size={22} />
-              <span>PDF generated from the same content as this view.</span>
-            </div>
           </aside>
         </div>
       </div>

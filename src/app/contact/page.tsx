@@ -1,13 +1,13 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { SeoPage } from "@/components/seo/SeoPage";
-import { contactChannels } from "@/content/contact";
+import { contactChannels, getContactDisplayValue } from "@/content/contact";
 import { buildPageMetadata } from "@/lib/seo";
 
 export const metadata: Metadata = buildPageMetadata({
   title: "Contact",
   description:
-    "Get in touch with Mohsen Aslani, Front-End Developer. Direct contact channels and a validated message form with honest delivery status.",
+    "Contact me, Mohsen Aslani, Front-End Developer: direct contact channels and a validated message form with honest delivery status.",
   path: "/contact",
 });
 
@@ -16,9 +16,9 @@ export default function ContactPage() {
     <SeoPage>
       <h1>Contact</h1>
       <p className="max-w-[72ch]">
-        Reach Mohsen by email, phone or LinkedIn, or use the message form in the Contact app. The
-        form validates messages in the browser and on the server, rate-limits abuse and reports
-        honestly if email delivery fails or is not configured.
+        Reach me by email, phone or LinkedIn, or use the message form in the Contact app. The form
+        validates messages in the browser and on the server, rate-limits abuse and reports honestly
+        if email delivery fails or is not configured.
       </p>
 
       <div className="seo-card">
@@ -33,7 +33,7 @@ export default function ContactPage() {
                   target={channel.external ? "_blank" : undefined}
                   rel={channel.external ? "noopener noreferrer" : undefined}
                 >
-                  {channel.value}
+                  {getContactDisplayValue(channel)}
                 </a>
               ) : (
                 channel.value

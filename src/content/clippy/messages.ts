@@ -1,7 +1,7 @@
 import type { AppId } from "@/types/app";
 
 export type ClippyContext = AppId | "desktop";
-export type ClippyTrigger = "context" | "click" | "rare";
+export type ClippyTrigger = "context" | "click" | "rare" | "event";
 
 export interface ClippyMessage {
   id: string;
@@ -9,6 +9,13 @@ export interface ClippyMessage {
   trigger: ClippyTrigger;
   text: string;
 }
+
+export const NOTEPAD_STORAGE_FULL_MESSAGE: ClippyMessage = {
+  id: "notepad-storage-full",
+  context: "notepad",
+  trigger: "event",
+  text: "Remember, you can only keep 3 notes on the desktop. Storage is full, so this new note won't be saved until you delete one.",
+};
 
 /**
  * Rule-based personality for Clippy. All messages are local content: no
@@ -55,7 +62,7 @@ export const clippyMessages: ClippyMessage[] = [
     id: "about-1",
     context: "about",
     trigger: "context",
-    text: "That's Mohsen: front-end developer, civil engineer, builder of interfaces.",
+    text: "That's me: front-end developer, civil engineer, builder of interfaces.",
   },
   {
     id: "about-2",
@@ -89,7 +96,7 @@ export const clippyMessages: ClippyMessage[] = [
     id: "projects-2",
     context: "projects",
     trigger: "context",
-    text: "These products haven't gone public yet, so no screenshots — but the case studies are all here.",
+    text: "Fabrinow's public website and the panel I designed are linked on its case study. The other platform is still private, so no screenshots there.",
   },
 
   // Skills
@@ -149,6 +156,7 @@ export const clippyMessages: ClippyMessage[] = [
   },
 
   // Notepad
+  NOTEPAD_STORAGE_FULL_MESSAGE,
   {
     id: "notepad-1",
     context: "notepad",
@@ -159,7 +167,7 @@ export const clippyMessages: ClippyMessage[] = [
     id: "notepad-2",
     context: "notepad",
     trigger: "context",
-    text: "Save often. Even pixels deserve a second chance.",
+    text: "Save often. Up to 3 named notes stay on the desktop; I'll warn you before one can't be saved.",
   },
 
   // Terminal

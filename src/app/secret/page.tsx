@@ -19,7 +19,7 @@ export default function SecretPage() {
         entered on the desktop, and it is never required for any professional information.
       </p>
       <p className="mt-3">
-        Everything about Mohsen&apos;s work stays open: <Link href="/projects">Projects</Link>,{" "}
+        Everything about my work stays open: <Link href="/projects">Projects</Link>,{" "}
         <Link href="/experience">Experience</Link>, <Link href="/skills">Skills</Link> and the{" "}
         <Link href="/resume">Resume</Link>.
       </p>

@@ -54,7 +54,7 @@ export default function HelpPage() {
         <h2>Accessibility</h2>
         <ul>
           <li>Windows, menus, dialogs and games are fully keyboard operable with visible focus indicators.</li>
-          <li>A focused window title bar can move (Alt+arrows), resize (Alt+Shift+arrows) and maximize (Alt+Enter) the window.</li>
+          <li>A focused window title bar can move (arrow keys), resize (Shift+arrows) and maximize (Enter) the window.</li>
           <li>Dialogs trap focus and restore it to the control that opened them; Escape closes menus and dialogs.</li>
           <li>Screen readers receive polite announcements for window changes, game results, save states and form errors.</li>
           <li>Control Panel → Accessibility offers high contrast, larger text and reduced motion, and the OS respects your device&apos;s reduced-motion setting.</li>
@@ -65,16 +65,17 @@ export default function HelpPage() {
       <div className="seo-card">
         <h2>Content status</h2>
         <p>
-          Professional details come from Mohsen&apos;s resume. The downloadable PDF and the print
-          view are generated from the same content as the Resume app. The two featured projects have
-          not been publicly released, so screenshots and public demo or source links are not shown.
-          Persian/RTL translation is planned but not implemented yet; the interface is English-only.
-          See the <Link href="/resume">resume</Link> and <Link href="/contact">contact page</Link>.
+          Professional details come from my resume. The downloadable PDF and the print view are
+          generated from the same content as the Resume app. Fabrinow&apos;s public website and the
+          panel I designed are linked from the Projects app; the organizational automation platform
+          has not been publicly released, so it has no public demo or source links. Persian/RTL
+          translation is planned but not implemented yet; the interface is English-only. See the{" "}
+          <Link href="/resume">resume</Link> and <Link href="/contact">contact page</Link>.
         </p>
       </div>
 
       <p className="mt-4">
-        Explore the <Link href="/projects">projects</Link>, read <Link href="/about">about Mohsen</Link>{" "}
+        Explore the <Link href="/projects">projects</Link>, read <Link href="/about">about me</Link>{" "}
         or get in touch via <Link href="/contact">contact</Link>.
       </p>
     </SeoPage>

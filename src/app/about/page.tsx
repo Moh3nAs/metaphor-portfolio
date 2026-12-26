@@ -7,14 +7,14 @@ import { buildPageMetadata } from "@/lib/seo";
 export const metadata: Metadata = buildPageMetadata({
   title: "About Me",
   description:
-    "About Mohsen Aslani — Front-End Developer building large-scale, bilingual interfaces with Next.js, React and TypeScript, with a Civil Engineering background.",
+    "About me, Mohsen Aslani — Front-End Developer building large-scale, bilingual interfaces with Next.js, React and TypeScript, with a Civil Engineering background.",
   path: "/about",
 });
 
 export default function AboutPage() {
   return (
     <SeoPage>
-      <h1>About {profile.name}</h1>
+      <h1>About me</h1>
       <p className="text-sm font-bold">
         {profile.role} ·{" "}
         <span lang="fa" dir="rtl" className="font-persian">

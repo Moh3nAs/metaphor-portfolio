@@ -33,7 +33,7 @@ const COMPUTER_ITEMS: ComputerItem[] = [
     item: {
       id: "experience",
       name: "Experience",
-      description: "Faragostar, Ferinio and a Civil Engineering background.",
+      description: "Faragostar, Fabrinow and a Civil Engineering background.",
       icon: "experience",
       kind: "folder",
       meta: "Career records",

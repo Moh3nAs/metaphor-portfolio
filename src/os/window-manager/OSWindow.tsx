@@ -95,13 +95,22 @@ function moveOrResizeWithKeyboard(
   applyBounds: (bounds: PixelBounds) => void,
   toggleMaximize: () => void,
 ): void {
-  if (event.key === "Enter" && event.altKey) {
+  // Only handle keys aimed at the title bar itself, so window-control buttons keep Enter/Space.
+  if (event.target !== event.currentTarget) return;
+  if (event.key === "Enter" && !event.ctrlKey && !event.altKey && !event.shiftKey && !event.metaKey) {
     event.preventDefault();
     toggleMaximize();
     return;
   }
   const arrowKeys = ["ArrowLeft", "ArrowRight", "ArrowUp", "ArrowDown"];
-  if (!event.altKey || !arrowKeys.includes(event.key)) return;
+  if (
+    !arrowKeys.includes(event.key) ||
+    event.ctrlKey ||
+    event.altKey ||
+    event.metaKey
+  ) {
+    return;
+  }
   if (windowInstance.maximized) return;
 
   event.preventDefault();
@@ -161,7 +170,8 @@ export function OSWindow({ windowId }: { windowId: string }) {
     wasActiveRef.current = isActive;
   }, [isActive, windowInstance]);
 
-  // Central Ctrl+Shift+R reset: emit a scoped event so supporting apps reset.
+  // Reset token changes whenever the central Ctrl+Shift+Backspace reset shortcut fires
+  // for this window; emit a scoped event so supporting apps reset.
   useEffect(() => {
     if (!windowInstance) return;
     if (previousResetRef.current === null) {
@@ -300,7 +310,7 @@ export function OSWindow({ windowId }: { windowId: string }) {
         data-active={isActive}
         role="presentation"
         tabIndex={0}
-        aria-label={`${meta.name} title bar. Drag to move; hold Alt and use arrow keys to move, or Alt plus Shift and arrow keys to resize. Alt plus Enter maximizes or restores.`}
+        aria-label={`${meta.name} title bar. Drag to move; use the arrow keys to move, Shift plus arrow keys to resize, or Enter to maximize or restore.`}
         onPointerDown={handleTitlePointerDown}
         onPointerMove={handleTitlePointerMove}
         onPointerUp={endTitleDrag}

@@ -31,7 +31,7 @@ export default function RecycleBinPage() {
       </div>
       <p className="mt-4">
         Open the Recycle Bin app from the desktop to restore relics to the nostalgia shelf. Back to{" "}
-        <Link href="/projects">serious work</Link> or <Link href="/about">About Mohsen</Link>.
+        <Link href="/projects">serious work</Link> or <Link href="/about">About me</Link>.
       </p>
     </SeoPage>
   );

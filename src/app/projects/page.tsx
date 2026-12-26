@@ -7,7 +7,7 @@ import { buildPageMetadata } from "@/lib/seo";
 export const metadata: Metadata = buildPageMetadata({
   title: "Projects",
   description:
-    "Project case studies by Mohsen Aslani: an organizational automation platform rebuilt with 100+ reusable components and a bilingual industrial construction platform.",
+    "My project case studies: an organizational automation platform rebuilt with 100+ reusable components and a bilingual industrial construction platform.",
   path: "/projects",
 });
 
@@ -16,8 +16,9 @@ export default function ProjectsPage() {
     <SeoPage>
       <h1>Projects</h1>
       <p className="max-w-[72ch]">
-        Case studies based on Mohsen&apos;s work. Both products have not been publicly released, so
-        screenshots and public demo or source links are not available.
+        Case studies from my work. The organizational automation platform has not been publicly
+        released, so it has no public demo or source links. The Fabrinow website and the panel I
+        designed are linked from the Fabrinow case study.
       </p>
 
       {projects.map((project) => (

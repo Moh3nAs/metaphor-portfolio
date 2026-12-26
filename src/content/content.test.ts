@@ -50,7 +50,7 @@ describe("Portfolio content", () => {
     );
   });
 
-  it("explains missing media and links for unreleased projects instead of inventing them", () => {
+  it("lists only real public links and explains missing media honestly", () => {
     expect(projects.length).toBeGreaterThan(0);
     for (const project of projects) {
       expect(project.summary.trim().length).toBeGreaterThan(0);
@@ -59,10 +59,21 @@ describe("Portfolio content", () => {
       expect(project.solutions.trim().length).toBeGreaterThan(0);
       expect(project.technologies.length).toBeGreaterThan(0);
       expect(project.screenshots).toEqual([]);
-      expect(project.demoUrl).toBeNull();
-      expect(project.sourceUrl).toBeNull();
-      expect(project.screenshotsNote).toMatch(/not been publicly released/i);
-      expect(project.linksNote).toMatch(/not been publicly released|has not been publicly released/i);
+      if (project.links.length === 0) {
+        expect(project.linksNote).toMatch(/not been publicly released/i);
+      } else {
+        expect(project.linksNote).toBeNull();
+        for (const link of project.links) {
+          expect(link.label.trim().length).toBeGreaterThan(0);
+          expect(link.href).toMatch(/^https:\/\//);
+        }
+      }
     }
+    const fabrinow = projects.find((project) => project.slug === "industrial-construction-platform");
+    expect(fabrinow?.summary).toMatch(/Fabrinow/);
+    expect(fabrinow?.links).toEqual([
+      { label: "Fabrinow website", href: "https://fabrinow.com/" },
+      { label: "Fabrinow panel I designed", href: "https://app.fabrinow.com/" },
+    ]);
   });
 });

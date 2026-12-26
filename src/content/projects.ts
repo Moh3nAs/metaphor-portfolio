@@ -5,6 +5,11 @@ export interface ProjectScreenshot {
   height: number;
 }
 
+export interface ProjectLink {
+  label: string;
+  href: string;
+}
+
 export interface Project {
   slug: string;
   name: string;
@@ -20,16 +25,16 @@ export interface Project {
   screenshots: ProjectScreenshot[];
   /** Explains why no screenshots are shown when `screenshots` is empty (e.g. an unreleased product). */
   screenshotsNote: string | null;
-  demoUrl: string | null;
-  sourceUrl: string | null;
-  /** Explains why demo/source links are absent when both URLs are `null`. */
+  /** Public links supplied for the project (empty when nothing is public). */
+  links: ProjectLink[];
+  /** Explains why links are absent when `links` is empty. */
   linksNote: string | null;
 }
 
 /**
- * Case studies based on Mohsen's resume. The products have not been publicly
- * released, so no screenshots, demo links or source links are shown; the notes
- * below explain that instead of inventing media.
+ * Case studies based on Mohsen's resume and details he supplied for the
+ * portfolio. Only real public links are listed; no screenshots are invented
+ * and the notes below explain their absence.
  */
 export const projects: Project[] = [
   {
@@ -79,8 +84,7 @@ export const projects: Project[] = [
     screenshots: [],
     screenshotsNote:
       "The product has not been publicly released yet, so no screenshots are available.",
-    demoUrl: null,
-    sourceUrl: null,
+    links: [],
     linksNote:
       "This is a private client product that has not been publicly released, so there is no public demo or source code.",
   },
@@ -90,13 +94,14 @@ export const projects: Project[] = [
     tagline:
       "A from-scratch industrial construction platform with 3D model interaction, parametric pricing and a complete order workflow.",
     summary:
-      "Built from scratch at Ferinio as the sole developer with Next.js and Tailwind CSS. The platform includes customer and manufacturer panels and connects 3D model interaction, material and weight selection, intelligent construction-method recommendations and parametric pricing with a complete order workflow: stage-based production reports, real-time tracking, design orders, ticketing and chat.",
+      "Built from scratch at Fabrinow as the sole developer with Next.js and Tailwind CSS. The platform includes customer and manufacturer panels and connects 3D model interaction, material and weight selection, intelligent construction-method recommendations and parametric pricing with a complete order workflow: stage-based production reports, real-time tracking, design orders, ticketing and chat.",
     problem:
       "Industrial construction projects bring together structure geometry, material and weight choices, construction methods, pricing and production status. The platform was built from scratch to bring those steps into one product shared by customers and manufacturers, from 3D configuration through ordering, production reports and real-time tracking.",
-    role: "Front-End Developer at Ferinio — sole developer",
+    role: "Front-End Developer at Fabrinow — sole developer",
     responsibilities: [
       "Built the industrial construction platform from scratch as the sole developer.",
       "Developed the customer and manufacturer panels with Next.js and Tailwind CSS.",
+      "Designed the Fabrinow panel at app.fabrinow.com; the public website is fabrinow.com.",
       "Implemented real-time interaction with 3D models.",
       "Built material and weight selection, intelligent construction-method recommendations and parametric pricing.",
       "Designed the complete order workflow with stage-based production reports and real-time tracking.",
@@ -117,12 +122,12 @@ export const projects: Project[] = [
     solutions:
       "Built the front end with Next.js and Tailwind CSS, created the customer and manufacturer panels, implemented real-time 3D model interaction with material and weight selection, intelligent construction-method recommendations and parametric pricing, and designed the complete order workflow with stage-based production reports, real-time tracking, design orders, ticketing and chat.",
     screenshots: [],
-    screenshotsNote:
-      "The product has not been publicly released yet, so no screenshots are available.",
-    demoUrl: null,
-    sourceUrl: null,
-    linksNote:
-      "The product has not been publicly released yet, so there is no public demo or source code.",
+    screenshotsNote: "No screenshots have been added for this project yet.",
+    links: [
+      { label: "Fabrinow website", href: "https://fabrinow.com/" },
+      { label: "Fabrinow panel I designed", href: "https://app.fabrinow.com/" },
+    ],
+    linksNote: null,
   },
 ];
 

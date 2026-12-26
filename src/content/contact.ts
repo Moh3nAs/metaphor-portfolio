@@ -60,3 +60,12 @@ export const contactFormConfig = {
     "Messages are validated in the browser and on the server, then delivered by email. If email delivery is not configured on the server, the form says so instead of pretending to send.",
   maxMessageLength: 2000,
 } as const;
+
+/**
+ * What visitors should read for a channel. External profiles are shown as
+ * clickable labels ("LinkedIn", "GitHub") with the full URL only in `href`,
+ * while direct values such as email and phone stay visible.
+ */
+export function getContactDisplayValue(channel: ContactChannel): string {
+  return channel.external ? channel.label : channel.value;
+}

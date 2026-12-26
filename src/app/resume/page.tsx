@@ -1,13 +1,13 @@
 import type { Metadata } from "next";
 import { SeoPage } from "@/components/seo/SeoPage";
-import { contactChannels } from "@/content/contact";
+import { contactChannels, getContactDisplayValue } from "@/content/contact";
 import { resumeAsset, resumeData } from "@/content/resume";
 import { buildPageMetadata } from "@/lib/seo";
 
 export const metadata: Metadata = buildPageMetadata({
   title: "Resume",
   description:
-    "Resume of Mohsen Aslani, Front-End Developer: professional summary, experience at Faragostar and Ferinio, technical skills, education and languages.",
+    "My resume as a Front-End Developer: professional summary, experience at Faragostar and Fabrinow, technical skills, education and languages.",
   path: "/resume",
   type: "article",
 });
@@ -28,8 +28,7 @@ export default function ResumePage() {
           <a href={resumeAsset.href} download={resumeAsset.downloadName} type="application/pdf">
             Download PDF
           </a>{" "}
-          — The printable version of this page is what &ldquo;Print resume&rdquo; in the Resume app
-          produces.
+          — A ready-to-share copy of this resume.
         </p>
       </header>
 
@@ -109,7 +108,7 @@ export default function ResumePage() {
                   target={channel.external ? "_blank" : undefined}
                   rel={channel.external ? "noopener noreferrer" : undefined}
                 >
-                  {channel.value}
+                  {getContactDisplayValue(channel)}
                 </a>
               ) : (
                 channel.value

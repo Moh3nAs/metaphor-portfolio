@@ -227,40 +227,24 @@ function ProjectDetail({ project }: { project: Project }) {
               LINKS
             </h2>
             <ul className="mt-2 space-y-1.5 text-sm">
-              <li className="flex flex-wrap items-center gap-2">
-                <strong>Live demo:</strong>
-                {project.demoUrl ? (
-                  <a
-                    className="retro-link inline-flex items-center gap-1"
-                    href={project.demoUrl}
-                    target="_blank"
-                    rel="noopener noreferrer"
-                  >
-                    {project.demoUrl}
-                    <ExternalLink size={12} aria-hidden="true" />
-                    <span className="sr-only">(opens in a new tab)</span>
-                  </a>
-                ) : (
-                  <span className="text-win-muted">Not publicly available</span>
-                )}
-              </li>
-              <li className="flex flex-wrap items-center gap-2">
-                <strong>Source code:</strong>
-                {project.sourceUrl ? (
-                  <a
-                    className="retro-link inline-flex items-center gap-1"
-                    href={project.sourceUrl}
-                    target="_blank"
-                    rel="noopener noreferrer"
-                  >
-                    {project.sourceUrl}
-                    <ExternalLink size={12} aria-hidden="true" />
-                    <span className="sr-only">(opens in a new tab)</span>
-                  </a>
-                ) : (
-                  <span className="text-win-muted">Not publicly available</span>
-                )}
-              </li>
+              {project.links.length > 0 ? (
+                project.links.map((link) => (
+                  <li key={link.href} className="flex flex-wrap items-center gap-2">
+                    <a
+                      className="retro-link inline-flex items-center gap-1"
+                      href={link.href}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                    >
+                      {link.label}
+                      <ExternalLink size={12} aria-hidden="true" />
+                      <span className="sr-only">(opens in a new tab)</span>
+                    </a>
+                  </li>
+                ))
+              ) : (
+                <li className="text-win-muted">No public demo or source link is available.</li>
+              )}
             </ul>
             {project.linksNote ? (
               <p className="mt-2 flex gap-2 text-xs leading-relaxed text-win-muted">

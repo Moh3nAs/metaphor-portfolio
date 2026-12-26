@@ -12,7 +12,7 @@ test.describe("SSR fallback, SEO and response metadata", () => {
     expect(aboutResponse?.status()).toBe(200);
     const fallback = page.locator("#seo-fallback");
     await expect(fallback).toBeVisible();
-    await expect(fallback.getByRole("heading", { level: 1 })).toHaveText("About Mohsen Aslani");
+    await expect(fallback.getByRole("heading", { level: 1 })).toHaveText("About me");
     await expect(
       fallback.getByRole("navigation", { name: "Portfolio pages" }).getByRole("link", {
         name: "Projects",

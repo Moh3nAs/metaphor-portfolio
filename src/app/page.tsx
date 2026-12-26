@@ -42,9 +42,9 @@ export default function HomePage() {
       <p className="mt-3 max-w-[72ch] text-base">{profile.tagline}</p>
       <p className="mt-3 max-w-[72ch]">{profile.shortBio}</p>
       <p className="mt-3">
-        This portfolio is an interactive Windows 98-inspired operating system. With JavaScript
-        enabled you can open every section in draggable windows on the desktop; without it, or for
-        search engines, every page is available as plain server-rendered HTML.
+        My portfolio is an interactive Windows 98-inspired operating system. With JavaScript enabled
+        you can open every section in draggable windows on the desktop; without it, or for search
+        engines, every page is available as plain server-rendered HTML.
       </p>
 
       <div className="seo-card">
@@ -54,7 +54,7 @@ export default function HomePage() {
             <Link href="/about">About Me</Link> — full profile, approach to work and background.
           </li>
           <li>
-            <Link href="/experience">Experience</Link> — Faragostar and Ferinio front-end roles,
+            <Link href="/experience">Experience</Link> — Faragostar and Fabrinow front-end roles,
             plus a Civil Engineering background.
           </li>
           <li>

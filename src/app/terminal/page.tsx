@@ -6,13 +6,13 @@ import { buildPageMetadata } from "@/lib/seo";
 export const metadata: Metadata = buildPageMetadata({
   title: "Terminal",
   description:
-    "A safe, simulated portfolio terminal: explore Mohsen Aslani's about, experience, projects, skills, resume and contact from the command line, or open apps by name.",
+    "A safe, simulated portfolio terminal: explore my background, experience, projects, skills, resume and contact from the command line, or open apps by name.",
   path: "/terminal",
 });
 
 const COMMANDS: ReadonlyArray<[string, string]> = [
   ["help", "List every command"],
-  ["about", "Who is Mohsen Aslani?"],
+  ["about", "Who I am"],
   ["experience", "Work history and engineering background"],
   ["projects", "Case study slugs and summaries"],
   ["skills", "Technologies grouped by category"],
