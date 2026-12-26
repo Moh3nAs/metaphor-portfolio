@@ -110,10 +110,7 @@ describe("desktopStore", () => {
 
     useDesktopStore.getState().refreshDesktop({ width: 800, height: 600 });
     expect(useDesktopStore.getState().refreshNonce).toBe(2);
-    expect(useDesktopStore.getState().positions.projects).toEqual({
-      x: 800 - 90,
-      y: 600 - 86,
-    });
+    expect(useDesktopStore.getState().positions.projects).toEqual({ x: 700, y: 432 });
   });
 
   it("persists layout overrides and unlocked eggs", () => {

@@ -250,8 +250,11 @@ export default function HelpApp() {
                   <MousePointerClick size={15} className="mt-0.5 shrink-0" aria-hidden="true" />
                   <span>
                     <strong>Desktop icons:</strong> double-click (or tap on touch screens) to open.
-                    Press <kbd className="retro-kbd">F2</kbd> or right-click to rename, and drag
-                    icons anywhere you like — their positions are remembered.
+                    Press <kbd className="retro-kbd">F2</kbd> or right-click to rename. Drag icons
+                    to move them: they snap to grid cells, and a drop on an occupied cell is
+                    rejected so the icon returns to where it was. With an icon focused,{" "}
+                    <kbd className="retro-kbd">Ctrl</kbd>+arrow keys move it one cell. Drag a saved
+                    note onto the Recycle Bin to delete it; main icons cannot be deleted.
                   </span>
                 </li>
                 <li className="flex gap-2">

@@ -845,6 +845,18 @@ html[data-high-contrast="true"] .desktop-icon[data-selected="true"] .desktop-ico
   outline-offset: -2px;
 }
 
+.desktop-icon[data-recycle-target="true"] .desktop-icon__image {
+  filter: drop-shadow(0 0 6px #ff5b5b) brightness(0.9);
+  outline: 1px dotted #ff5b5b;
+  outline-offset: 1px;
+}
+
+.desktop-icon[data-recycle-target="true"] .desktop-icon__label {
+  background: #a40000;
+  color: #ffffff;
+  text-shadow: none;
+}
+
 html[data-high-contrast="true"] .desktop-icon[data-selected="true"] .desktop-icon__label {
   background: #ffff00;
   color: #000000;

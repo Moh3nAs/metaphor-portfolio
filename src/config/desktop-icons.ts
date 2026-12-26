@@ -145,22 +145,76 @@ export const DESKTOP_GRID = {
   bottomMargin: 12,
 } as const;
 
+export const DESKTOP_ICON_WIDTH = 90;
+export const DESKTOP_ICON_HEIGHT = 86;
+
 export interface IconPoint {
   x: number;
   y: number;
 }
 
-export function getDefaultIconPosition(index: number, viewportHeight: number): IconPoint {
-  const rowsPerColumn = Math.max(
-    1,
-    Math.floor((Math.max(1, viewportHeight) - DESKTOP_GRID.bottomMargin) / DESKTOP_GRID.rowGap),
-  );
-  const column = Math.floor(index / rowsPerColumn);
-  const row = index % rowsPerColumn;
+export interface GridCell {
+  column: number;
+  row: number;
+}
+
+export interface GridDimensions {
+  columns: number;
+  rows: number;
+}
+
+export interface ResolvedIconLayout {
+  positions: Record<string, IconPoint>;
+  cells: Record<string, GridCell>;
+  cellOwners: Record<string, string>;
+}
+
+function clampInt(value: number, min: number, max: number): number {
+  return Math.min(Math.max(value, min), max);
+}
+
+function getGridColumnCount(viewportWidth: number): number {
+  const usableWidth = Math.max(1, viewportWidth) - DESKTOP_GRID.startX;
+  return Math.max(1, Math.floor((usableWidth - DESKTOP_ICON_WIDTH) / DESKTOP_GRID.columnGap) + 1);
+}
+
+function getGridRowCount(viewportHeight: number): number {
+  const usableHeight = Math.max(1, viewportHeight) - DESKTOP_GRID.startY - DESKTOP_GRID.bottomMargin;
+  return Math.max(1, Math.floor((usableHeight - DESKTOP_ICON_HEIGHT) / DESKTOP_GRID.rowGap) + 1);
+}
+
+export function getGridDimensions(
+  viewportWidth: number,
+  viewportHeight: number,
+): GridDimensions {
   return {
-    x: DESKTOP_GRID.startX + column * DESKTOP_GRID.columnGap,
-    y: DESKTOP_GRID.startY + row * DESKTOP_GRID.rowGap,
+    columns: getGridColumnCount(viewportWidth),
+    rows: getGridRowCount(viewportHeight),
   };
+}
+
+export function getGridCellKey(cell: GridCell): string {
+  return `${cell.column}:${cell.row}`;
+}
+
+export function getDefaultIconCell(index: number, viewportHeight: number): GridCell {
+  const rowsPerColumn = getGridRowCount(viewportHeight);
+  const safeIndex = Math.max(0, Math.floor(index));
+  return {
+    column: Math.floor(safeIndex / rowsPerColumn),
+    row: safeIndex % rowsPerColumn,
+  };
+}
+
+export function getGridCellPosition(cell: GridCell): IconPoint {
+  return {
+    x: DESKTOP_GRID.startX + cell.column * DESKTOP_GRID.columnGap,
+    y: DESKTOP_GRID.startY + cell.row * DESKTOP_GRID.rowGap,
+  };
+}
+
+export function getDefaultIconPosition(index: number, viewportHeight: number): IconPoint {
+  return getGridCellPosition(getDefaultIconCell(index, viewportHeight));
 }
 
 export function clampIconPosition(
@@ -168,12 +222,142 @@ export function clampIconPosition(
   viewportWidth: number,
   viewportHeight: number,
 ): IconPoint {
-  const iconWidth = 90;
-  const iconHeight = 86;
   return {
-    x: Math.min(Math.max(2, Math.round(position.x)), Math.max(2, viewportWidth - iconWidth)),
-    y: Math.min(Math.max(2, Math.round(position.y)), Math.max(2, viewportHeight - iconHeight)),
+    x: Math.min(
+      Math.max(2, Math.round(position.x)),
+      Math.max(2, Math.round(viewportWidth) - DESKTOP_ICON_WIDTH),
+    ),
+    y: Math.min(
+      Math.max(2, Math.round(position.y)),
+      Math.max(2, Math.round(viewportHeight) - DESKTOP_ICON_HEIGHT),
+    ),
   };
+}
+
+export function getNearestGridCell(
+  point: IconPoint,
+  viewportWidth: number,
+  viewportHeight: number,
+): GridCell {
+  const { columns, rows } = getGridDimensions(viewportWidth, viewportHeight);
+  return {
+    column: clampInt(
+      Math.round((point.x - DESKTOP_GRID.startX) / DESKTOP_GRID.columnGap),
+      0,
+      columns - 1,
+    ),
+    row: clampInt(
+      Math.round((point.y - DESKTOP_GRID.startY) / DESKTOP_GRID.rowGap),
+      0,
+      rows - 1,
+    ),
+  };
+}
+
+export function findNearestFreeGridCell(
+  desired: GridCell,
+  occupiedCellKeys: ReadonlySet<string>,
+  viewportWidth: number,
+  viewportHeight: number,
+): GridCell | null {
+  const dimensions = getGridDimensions(viewportWidth, viewportHeight);
+  const origin: GridCell = {
+    column: clampInt(desired.column, 0, dimensions.columns - 1),
+    row: clampInt(desired.row, 0, dimensions.rows - 1),
+  };
+  let best: { cell: GridCell; distance: number; manhattan: number } | null = null;
+
+  for (let row = 0; row < dimensions.rows; row += 1) {
+    for (let column = 0; column < dimensions.columns; column += 1) {
+      const cell: GridCell = { column, row };
+      if (occupiedCellKeys.has(getGridCellKey(cell))) continue;
+      const dr = row - origin.row;
+      const dc = column - origin.column;
+      const distance = dr * dr + dc * dc;
+      const manhattan = Math.abs(dr) + Math.abs(dc);
+      if (
+        best === null ||
+        distance < best.distance ||
+        (distance === best.distance && manhattan < best.manhattan) ||
+        (distance === best.distance &&
+          manhattan === best.manhattan &&
+          (row < best.cell.row || (row === best.cell.row && column < best.cell.column)))
+      ) {
+        best = { cell, distance, manhattan };
+      }
+    }
+  }
+
+  return best ? best.cell : null;
+}
+
+/**
+ * Resolves icon ids into unique, in-bounds grid cells. Saved grid positions win
+ * over default slots; legacy pixel positions snap to the nearest cell, and
+ * collisions move the later icon to the closest free cell instead of stacking.
+ */
+export function resolveIconGridLayout(
+  iconIds: readonly string[],
+  savedPositions: Readonly<Record<string, IconPoint>>,
+  viewportWidth: number,
+  viewportHeight: number,
+): ResolvedIconLayout {
+  const dimensions = getGridDimensions(viewportWidth, viewportHeight);
+  const positions: Record<string, IconPoint> = {};
+  const cells: Record<string, GridCell> = {};
+  const cellOwners: Record<string, string> = {};
+  const occupied = new Set<string>();
+
+  const assign = (iconId: string, cell: GridCell): void => {
+    const key = getGridCellKey(cell);
+    positions[iconId] = clampIconPosition(
+      getGridCellPosition(cell),
+      viewportWidth,
+      viewportHeight,
+    );
+    cells[iconId] = cell;
+    cellOwners[key] = iconId;
+    occupied.add(key);
+  };
+
+  // Reserve valid saved positions first so user moves are not displaced by
+  // another icon's default slot.
+  for (const iconId of iconIds) {
+    const saved = savedPositions[iconId];
+    if (!saved) continue;
+    const desired = getNearestGridCell(saved, viewportWidth, viewportHeight);
+    const desiredKey = getGridCellKey(desired);
+    const cell = occupied.has(desiredKey)
+      ? findNearestFreeGridCell(desired, occupied, viewportWidth, viewportHeight)
+      : desired;
+    if (cell) assign(iconId, cell);
+  }
+
+  for (let index = 0; index < iconIds.length; index += 1) {
+    const iconId = iconIds[index];
+    if (!iconId || cells[iconId]) continue;
+    const defaultCell = getDefaultIconCell(index, viewportHeight);
+    const desired: GridCell = {
+      column: clampInt(defaultCell.column, 0, dimensions.columns - 1),
+      row: clampInt(defaultCell.row, 0, dimensions.rows - 1),
+    };
+    const desiredKey = getGridCellKey(desired);
+    const cell = occupied.has(desiredKey)
+      ? findNearestFreeGridCell(desired, occupied, viewportWidth, viewportHeight)
+      : desired;
+    if (cell) assign(iconId, cell);
+  }
+
+  // Only reachable on impossibly small viewports with more icons than cells.
+  // Keep every icon renderable rather than dropping it from the desktop.
+  for (let index = 0; index < iconIds.length; index += 1) {
+    const iconId = iconIds[index];
+    if (!iconId || positions[iconId]) continue;
+    const fallback = savedPositions[iconId] ?? getDefaultIconPosition(index, viewportHeight);
+    positions[iconId] = clampIconPosition(fallback, viewportWidth, viewportHeight);
+  }
+
+  return { positions, cells, cellOwners };
 }
 
 export function getVisibleDesktopIcons(unlockedEggs: readonly EasterEggId[]): DesktopIconDefinition[] {

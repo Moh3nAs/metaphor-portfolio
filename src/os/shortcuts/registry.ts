@@ -53,6 +53,7 @@ export const shortcutGroups: ShortcutGroup[] = [
       { id: "icon-rename", keys: [["F2"]], description: "On a focused renamable icon: rename it (Enter saves, Escape cancels)." },
       { id: "icon-menu", keys: [["Shift", "F10"], ["Context Menu"]], description: "Open the focused icon's context menu." },
       { id: "icon-move-focus", keys: [["←", "→", "↑", "↓"]], description: "Move focus between desktop icons." },
+      { id: "icon-move-grid", keys: [["Ctrl", "←"], ["Ctrl", "→"], ["Ctrl", "↑"], ["Ctrl", "↓"]], description: "On a focused desktop icon: move it one grid cell to an empty spot. Occupied cells are rejected." },
       { id: "start-menu-keys", keys: [["↑", "↓"], ["→"], ["←"], ["Esc"]], description: "Move through Start menu items, open a submenu, return or close the menu." },
       { id: "dialog-keys", keys: [["Tab"], ["Esc"]], description: "Cycle focus inside dialogs; Escape closes dismissible dialogs." },
       { id: "context-menu-keys", keys: [["↑", "↓"], ["Esc"]], description: "Move through context menu items; Escape closes the menu and restores focus." },

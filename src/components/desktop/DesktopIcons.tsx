@@ -9,13 +9,22 @@ import { PixelIcon } from "@/components/ui/PixelIcon";
 import {
   clampIconPosition,
   getDefaultIconPosition,
+  getGridCellKey,
+  getGridCellPosition,
+  getGridDimensions,
+  getNearestGridCell,
   getVisibleDesktopIcons,
+  resolveIconGridLayout,
   type DesktopIconDefinition,
+  type GridCell,
   type IconPoint,
 } from "@/config/desktop-icons";
+import { getUndeletableIconMessage } from "@/content/clippy/messages";
 import { useElementSize } from "@/hooks/useElementSize";
 import { cx } from "@/lib/cx";
 import { useDesktopLauncher } from "@/os/desktop/DesktopLauncherContext";
+import { playSystemSound } from "@/os/sound/soundManager";
+import { useClippyStore } from "@/stores/clippyStore";
 import { useDesktopStore } from "@/stores/desktopStore";
 import { getNotepadIconId, useNotepadStore } from "@/stores/notepadStore";
 import { notify } from "@/stores/notificationStore";
@@ -83,7 +92,32 @@ export function DesktopIcons({ selectedId, onSelectedChange }: DesktopIconsProps
     ],
     [notes, unlockedEggs],
   );
-  const viewport = layerSize.width > 0 && layerSize.height > 0 ? layerSize : { width: 1024, height: 680 };
+  const viewport = useMemo(
+    () =>
+      layerSize.width > 0 && layerSize.height > 0
+        ? { width: layerSize.width, height: layerSize.height }
+        : { width: 1024, height: 680 },
+    [layerSize.height, layerSize.width],
+  );
+  const layout = useMemo(
+    () =>
+      resolveIconGridLayout(
+        visibleIcons.map((icon) => icon.id),
+        positions,
+        viewport.width,
+        viewport.height,
+      ),
+    [positions, viewport.height, viewport.width, visibleIcons],
+  );
+  const previewCell =
+    dragPreview && dragPreview.id !== "recycle-bin"
+      ? getNearestGridCell(dragPreview.position, viewport.width, viewport.height)
+      : null;
+  const recycledBinCell = layout.cells["recycle-bin"];
+  const isDraggingOverRecycleBin =
+    previewCell !== null &&
+    recycledBinCell !== undefined &&
+    getGridCellKey(previewCell) === getGridCellKey(recycledBinCell);
 
   // Brief visual pulse when the desktop is refreshed from the context menu.
   useEffect(() => {
@@ -110,10 +144,9 @@ export function DesktopIcons({ selectedId, onSelectedChange }: DesktopIconsProps
   const getIconPosition = useCallback(
     (icon: DesktopIconDefinition, index: number): IconPoint => {
       if (dragPreview?.id === icon.id) return dragPreview.position;
-      const saved = positions[icon.id] ?? getDefaultIconPosition(index, viewport.height);
-      return clampIconPosition(saved, viewport.width, viewport.height);
+      return layout.positions[icon.id] ?? getDefaultIconPosition(index, viewport.height);
     },
-    [dragPreview, positions, viewport.height, viewport.width],
+    [dragPreview, layout.positions, viewport.height],
   );
 
   const getIconLabel = useCallback(
@@ -180,6 +213,54 @@ export function DesktopIcons({ selectedId, onSelectedChange }: DesktopIconsProps
     [getIconPosition, onSelectedChange, renamingId],
   );
 
+  const tryPlaceIcon = useCallback(
+    (icon: DesktopIconItem, targetCell: GridCell): boolean => {
+      const targetKey = getGridCellKey(targetCell);
+      const originCell = layout.cells[icon.id];
+      if (originCell && getGridCellKey(originCell) === targetKey) return true;
+
+      const recycleBinCell = layout.cells["recycle-bin"];
+      if (
+        icon.id !== "recycle-bin" &&
+        recycleBinCell &&
+        targetKey === getGridCellKey(recycleBinCell)
+      ) {
+        if (icon.noteId) {
+          setNotePendingDelete({ id: icon.noteId, name: getIconLabel(icon) });
+          return false;
+        }
+        const label = getIconLabel(icon);
+        const clippy = useClippyStore.getState();
+        if (clippy.enabled) clippy.showMessage(getUndeletableIconMessage(icon.id, label));
+        notify({
+          title: "Can't delete this icon",
+          message: `"${label}" is a main desktop icon and can't be removed. Only saved notes can be moved to the Recycle Bin.`,
+          tone: "error",
+        });
+        playSystemSound("error");
+        return false;
+      }
+
+      const occupantId = layout.cellOwners[targetKey];
+      if (occupantId && occupantId !== icon.id) {
+        notify({
+          title: "Grid spot taken",
+          message: "Icons snap to the desktop grid and can't overlap. Pick an empty spot.",
+          tone: "warning",
+        });
+        playSystemSound("error");
+        return false;
+      }
+
+      useDesktopStore.getState().setIconPosition(icon.id, getGridCellPosition(targetCell), {
+        width: viewport.width,
+        height: viewport.height,
+      });
+      return true;
+    },
+    [getIconLabel, layout, viewport.height, viewport.width],
+  );
+
   const handlePointerMove = useCallback(
     (event: ReactPointerEvent<HTMLButtonElement>) => {
       const session = pointerSessionRef.current;
@@ -200,7 +281,7 @@ export function DesktopIcons({ selectedId, onSelectedChange }: DesktopIconsProps
   );
 
   const endPointerSession = useCallback(
-    (event: ReactPointerEvent<HTMLButtonElement>, icon: DesktopIconDefinition, cancelled: boolean) => {
+    (event: ReactPointerEvent<HTMLButtonElement>, icon: DesktopIconItem, cancelled: boolean) => {
       const session = pointerSessionRef.current;
       if (!session || session.pointerId !== event.pointerId) return;
       pointerSessionRef.current = null;
@@ -215,12 +296,10 @@ export function DesktopIcons({ selectedId, onSelectedChange }: DesktopIconsProps
 
       if (session.moved) {
         if (!cancelled) {
-          useDesktopStore
-            .getState()
-            .setIconPosition(session.id, session.lastPosition, {
-              width: viewport.width,
-              height: viewport.height,
-            });
+          tryPlaceIcon(
+            icon,
+            getNearestGridCell(session.lastPosition, viewport.width, viewport.height),
+          );
         }
         suppressClickRef.current = true;
         return;
@@ -232,7 +311,7 @@ export function DesktopIcons({ selectedId, onSelectedChange }: DesktopIconsProps
         openIcon(icon);
       }
     },
-    [openIcon, viewport.height, viewport.width],
+    [openIcon, tryPlaceIcon, viewport.height, viewport.width],
   );
 
   const handleIconClick = useCallback(
@@ -264,7 +343,31 @@ export function DesktopIcons({ selectedId, onSelectedChange }: DesktopIconsProps
   );
 
   const handleIconKeyDown = useCallback(
-    (event: KeyboardEvent<HTMLButtonElement>, icon: DesktopIconDefinition, index: number) => {
+    (event: KeyboardEvent<HTMLButtonElement>, icon: DesktopIconItem, index: number) => {
+      if (
+        (event.ctrlKey || event.metaKey) &&
+        !event.altKey &&
+        (event.key === "ArrowLeft" ||
+          event.key === "ArrowRight" ||
+          event.key === "ArrowUp" ||
+          event.key === "ArrowDown")
+      ) {
+        event.preventDefault();
+        const originCell = layout.cells[icon.id];
+        if (!originCell) return;
+        const dimensions = getGridDimensions(viewport.width, viewport.height);
+        const columnDelta = event.key === "ArrowRight" ? 1 : event.key === "ArrowLeft" ? -1 : 0;
+        const rowDelta = event.key === "ArrowDown" ? 1 : event.key === "ArrowUp" ? -1 : 0;
+        const nextCell: GridCell = {
+          column: Math.min(dimensions.columns - 1, Math.max(0, originCell.column + columnDelta)),
+          row: Math.min(dimensions.rows - 1, Math.max(0, originCell.row + rowDelta)),
+        };
+        if (nextCell.column !== originCell.column || nextCell.row !== originCell.row) {
+          tryPlaceIcon(icon, nextCell);
+        }
+        return;
+      }
+
       const moveFocus = (targetIndex: number) => {
         const clamped = Math.min(visibleIcons.length - 1, Math.max(0, targetIndex));
         const target = visibleIcons[clamped];
@@ -320,7 +423,17 @@ export function DesktopIcons({ selectedId, onSelectedChange }: DesktopIconsProps
           break;
       }
     },
-    [onSelectedChange, openIcon, openIconMenuAt, startRename, visibleIcons],
+    [
+      layout.cells,
+      onSelectedChange,
+      openIcon,
+      openIconMenuAt,
+      startRename,
+      tryPlaceIcon,
+      viewport.height,
+      viewport.width,
+      visibleIcons,
+    ],
   );
 
   const confirmDeleteNote = useCallback(() => {
@@ -441,6 +554,9 @@ export function DesktopIcons({ selectedId, onSelectedChange }: DesktopIconsProps
                 aria-pressed={selectedId === icon.id}
                 data-selected={selectedId === icon.id}
                 data-icon-id={icon.id}
+                data-recycle-target={
+                  icon.id === "recycle-bin" && isDraggingOverRecycleBin ? "true" : undefined
+                }
                 onPointerDown={(event) => handlePointerDown(event, icon, index)}
                 onPointerMove={handlePointerMove}
                 onPointerUp={(event) => endPointerSession(event, icon, false)}

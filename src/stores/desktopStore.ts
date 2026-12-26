@@ -6,7 +6,7 @@ import {
   clampIconPosition,
   DESKTOP_GRID,
   desktopIcons,
-  getDefaultIconPosition,
+  resolveIconGridLayout,
   type IconPoint,
 } from "@/config/desktop-icons";
 import { createValidatedPersistStorage } from "@/features/persistence/validated-storage";
@@ -74,12 +74,13 @@ export const useDesktopStore = create<DesktopState>()(
           return { positions: nextPositions };
         }),
       arrangeIcons: (viewport, visibleIconIds) => {
-        const nextPositions: Record<string, IconPoint> = {};
-        visibleIconIds.forEach((iconId, index) => {
-          const point = getDefaultIconPosition(index, viewport.height);
-          nextPositions[iconId] = clampIconPosition(point, viewport.width, viewport.height);
-        });
-        set({ positions: nextPositions });
+        const layout = resolveIconGridLayout(
+          visibleIconIds,
+          {},
+          viewport.width,
+          viewport.height,
+        );
+        set({ positions: layout.positions });
       },
       renameIcon: (iconId, label) => {
         const icon = desktopIcons.find((entry) => entry.id === iconId);
@@ -98,12 +99,12 @@ export const useDesktopStore = create<DesktopState>()(
         set((state) => ({
           refreshNonce: state.refreshNonce + 1,
           positions: viewport
-            ? Object.fromEntries(
-                Object.entries(state.positions).map(([iconId, point]) => [
-                  iconId,
-                  clampIconPosition(point, viewport.width, viewport.height),
-                ]),
-              )
+            ? resolveIconGridLayout(
+                Object.keys(state.positions),
+                state.positions,
+                viewport.width,
+                viewport.height,
+              ).positions
             : state.positions,
         })),
       markHydrated: () => set({ hasHydrated: true }),

@@ -17,6 +17,24 @@ export const NOTEPAD_STORAGE_FULL_MESSAGE: ClippyMessage = {
   text: "Remember, you can only keep 3 notes on the desktop. Storage is full, so this new note won't be saved until you delete one.",
 };
 
+/** Clippy's response when someone drags a main desktop icon onto the Recycle Bin. */
+export function getUndeletableIconMessage(iconId: string, label: string): ClippyMessage {
+  if (iconId === "resume") {
+    return {
+      id: "icon-undeletable-resume",
+      context: "desktop",
+      trigger: "event",
+      text: "You can't delete my resume! Nice try — main icons stay on the desktop. Only saved notes can go in the Recycle Bin.",
+    };
+  }
+  return {
+    id: `icon-undeletable-${iconId}`,
+    context: "desktop",
+    trigger: "event",
+    text: `Nice try. "${label}" is a main desktop icon and stays put. Only saved notes can go in the Recycle Bin.`,
+  };
+}
+
 /**
  * Rule-based personality for Clippy. All messages are local content: no
  * external AI service, no network requests, and no claims about experience

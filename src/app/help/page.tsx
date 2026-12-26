@@ -26,6 +26,7 @@ export default function HelpPage() {
         <h2>Getting started</h2>
         <ul>
           <li>The desktop is the home screen. Open icons with a double-click, or a single tap on touch screens.</li>
+          <li>Desktop icons snap to a grid when dragged. Dropping onto an occupied cell is rejected and the icon returns to its previous cell. Saved Notepad notes can be dragged onto the Recycle Bin to delete them after confirmation; main icons cannot be deleted.</li>
           <li>Drag title bars to move windows; drag edges or corners to resize; double-click a title bar to maximize.</li>
           <li>Use the taskbar to switch, minimize and restore windows, and the system tray to toggle Clippy and sounds.</li>
           <li>The address bar shows each window&apos;s real URL. Refresh or share a link to reopen the same application page.</li>
@@ -54,6 +55,7 @@ export default function HelpPage() {
         <h2>Accessibility</h2>
         <ul>
           <li>Windows, menus, dialogs and games are fully keyboard operable with visible focus indicators.</li>
+          <li>With a desktop icon focused, Ctrl+arrow keys move it one grid cell; Enter opens it and F2 renames renamable icons.</li>
           <li>A focused window title bar can move (arrow keys), resize (Shift+arrows) and maximize (Enter) the window.</li>
           <li>Dialogs trap focus and restore it to the control that opened them; Escape closes menus and dialogs.</li>
           <li>Screen readers receive polite announcements for window changes, game results, save states and form errors.</li>
