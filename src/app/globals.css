@@ -1777,6 +1777,47 @@ html[data-theme="midnight"] .minesweeper-cell[data-revealed="true"] {
   padding: 16px;
 }
 
+.boot-close {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 26px;
+  height: 24px;
+  padding: 0;
+  background: var(--win-gray);
+  color: var(--win-text);
+  border: 0;
+  border-radius: 0;
+  box-shadow: var(--bevel-raised);
+  touch-action: manipulation;
+}
+
+.boot-close:hover {
+  background: var(--win-panel-light);
+}
+
+.boot-close:active {
+  box-shadow: var(--bevel-sunken);
+}
+
+.boot-close:focus-visible {
+  outline: 2px dotted var(--focus-ring);
+  outline-offset: 2px;
+}
+
+html[data-high-contrast="true"] .boot-close:focus-visible {
+  outline: 3px solid var(--focus-ring);
+  outline-offset: 3px;
+}
+
+.boot-close--corner {
+  position: fixed;
+  top: 14px;
+  inset-inline-end: 14px;
+  width: 32px;
+  height: 28px;
+}
+
 .boot-progress {
   height: 22px;
   padding: 2px;

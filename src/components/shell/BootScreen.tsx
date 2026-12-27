@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
+import { X } from "lucide-react";
 import { PixelIcon } from "@/components/ui/PixelIcon";
 
 const BOOT_LOG_LINES = [
@@ -32,7 +33,7 @@ export function BootPlaceholder() {
 /**
  * Full-screen boot sequence: a short power-on splash followed by a BIOS-style
  * loading window with a real progress bar and boot log. It always finishes on
- * its own, and the Skip button lets visitors jump straight to the desktop.
+ * its own, and the close (×) button lets visitors jump straight to the desktop.
  */
 export function BootScreen({ onComplete }: { onComplete: () => void }) {
   const [stage, setStage] = useState<"power" | "loading">("power");
@@ -101,8 +102,14 @@ export function BootScreen({ onComplete }: { onComplete: () => void }) {
         <p className="max-w-md font-pixel text-[11px] leading-relaxed text-white/75">
           A Windows 98-inspired portfolio operating system
         </p>
-        <button type="button" className="retro-btn boot-skip" onClick={skip}>
-          Skip intro
+        <button
+          type="button"
+          className="boot-close boot-close--corner"
+          aria-label="Skip intro"
+          title="Skip intro"
+          onClick={skip}
+        >
+          <X size={14} strokeWidth={3} aria-hidden="true" />
         </button>
       </div>
     );
@@ -123,8 +130,14 @@ export function BootScreen({ onComplete }: { onComplete: () => void }) {
               Starting Mohsen OS 98
             </span>
           </span>
-          <button type="button" className="retro-btn retro-btn--compact" onClick={skip}>
-            Skip intro
+          <button
+            type="button"
+            className="boot-close"
+            aria-label="Skip intro"
+            title="Skip intro"
+            onClick={skip}
+          >
+            <X size={12} strokeWidth={3} aria-hidden="true" />
           </button>
         </div>
         <div className="boot-window__body">
