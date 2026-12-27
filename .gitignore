@@ -29,3 +29,8 @@ playwright-report/
 .DS_Store
 Thumbs.db
 *.log
+
+# local AI tooling config (may contain API keys)
+opencode.json
+opencode.jsonc
+.opencode/
