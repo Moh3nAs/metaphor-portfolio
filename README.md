@@ -321,7 +321,7 @@ npm run test:e2e
 
 The portfolio deploys to **Cloudflare Workers** through [`@opennextjs/cloudflare`](https://opennext.js.org/cloudflare) (OpenNext). The committed configuration consists of:
 
-- `wrangler.jsonc` — Worker name (`mohsen-os-98`), compatibility date and flags, static asset binding, the self-reference service binding and `keep_vars: true` so dashboard/Worker secrets survive later deployments.
+- `wrangler.jsonc` — Worker name (`os`), compatibility date and flags, static asset binding, the self-reference service binding and `keep_vars: true` so dashboard/Worker secrets survive later deployments.
 - `open-next.config.ts` — default Cloudflare config. The site is static/SSG with no ISR or on-demand revalidation, so no R2 incremental cache or image binding is configured (all `next/image` usages are `unoptimized`).
 - `public/_headers` — immutable long-lived caching for hashed `/_next/static/*` files served by Workers Static Assets.
 - `next.config.ts` — calls `initOpenNextCloudflareForDev()` for local development.
@@ -338,7 +338,7 @@ The portfolio deploys to **Cloudflare Workers** through [`@opennextjs/cloudflare
    $env:NEXT_PUBLIC_SITE_URL = "https://your-final-origin.example"   # PowerShell; use the real origin
    npm run deploy
    ```
-   The first deploy creates the `mohsen-os-98` Worker and exposes it at `https://mohsen-os-98.<your-subdomain>.workers.dev`.
+   The first deploy creates the `os` Worker and exposes it at `https://os.<your-subdomain>.workers.dev`.
 3. Set the runtime secrets for contact delivery:
    ```bash
    npx wrangler secret put RESEND_API_KEY
